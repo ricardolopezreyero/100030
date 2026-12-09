@@ -96,6 +96,19 @@ CORTO = {"Frutos secos, semillas y fruta deshidratada":"Frutos secos y semillas"
 # Orden de pasillos: lo que más se compra primero (menos desplazamiento para llegar)
 ORDEN = ["Frutas","Verduras y hortalizas","Huevo y lácteos","Pan y tortillas","Carnes y aves","Agua y bebidas","Quesos","Salchichonería","Pescados y mariscos","Comida lista y para llevar","Congelados","Arroz, pastas y granos enteros","Leguminosas","Enlatados y conservas","Aceites, vinagres y grasas","Salsas, aderezos y condimentos","Especias y sazonadores","Hierbas frescas y chiles","Desayuno","Café, té e infusiones","Bebidas vegetales","Azúcar, endulzantes, harinas y repostería","Frutos secos, semillas y fruta deshidratada","Botanas y antojos","Chocolates y dulces","Vinos, cervezas y licores","Limpieza del hogar","Lavandería","Papel y desechables","Cocina: bolsas, envolturas y utensilios","Higiene personal","Cuidado bucal","Cuidado femenino","Piel y sol","Bebés y niños","Botiquín y farmacia sin receta","Vitaminas y suplementos","Mascotas","Ferretería y hogar básico","Papelería y escuela","Jardín, alberca y asador","Deporte y bienestar"]
 
+# Orden en que se VEN los pasillos en la tienda (dic-2026, revisión de acomodo): primero la canasta fresca de diario,
+# luego lo que se pide «ya» (bebidas, cerveza, botana, comida lista, hielo), luego lo que se acaba en casa (bebé, farmacia,
+# limpieza, papel, higiene, mascotas), después la despensa planeada y al final lo de vez en cuando. Los ids NO cambian:
+# siguen saliendo de ORDEN (fotos, ligas compartidas, carritos y pedidos dependen de ellos).
+ORDEN_VISTA = ["Frutas","Verduras y hortalizas","Hierbas frescas y chiles","Pan y tortillas","Huevo y lácteos","Quesos","Carnes y aves","Salchichonería","Pescados y mariscos",
+ "Agua y bebidas","Vinos, cervezas y licores","Botanas y antojos","Chocolates y dulces","Comida lista y para llevar","Congelados",
+ "Bebés y niños","Botiquín y farmacia sin receta","Limpieza del hogar","Papel y desechables","Lavandería","Higiene personal","Cuidado femenino","Cuidado bucal","Mascotas",
+ "Salsas, aderezos y condimentos","Arroz, pastas y granos enteros","Leguminosas","Enlatados y conservas","Desayuno","Café, té e infusiones","Aceites, vinagres y grasas","Especias y sazonadores","Azúcar, endulzantes, harinas y repostería","Frutos secos, semillas y fruta deshidratada","Bebidas vegetales",
+ "Vitaminas y suplementos","Piel y sol","Cocina: bolsas, envolturas y utensilios","Ferretería y hogar básico","Papelería y escuela","Jardín, alberca y asador","Deporte y bienestar"]
+# Rotación estimada por producto (herramientas/acomodo/rotacion.py): f = veces al mes por hogar, h = hora (m/t/n/c).
+# Dentro de cada pasillo se ve primero lo que más rota. Cuando haya pedidos reales, se reemplaza con lo real.
+ROT = json.load(open(os.path.join(RAIZ, "datos/rotacion.json"))) if os.path.exists(os.path.join(RAIZ, "datos/rotacion.json")) else {}
+
 # RLR · Bodega (lista para personas hoy y robots 24 h después): cada producto tiene una zona; la ubicación fija
 # («3-E-07-2», «R-08-3»), el contenedor, las medidas (cm) y el peso (g) quedan como campos para llenarse al montar
 # la bodega, sin migrar nada. Orden de surtido: bultos → seco (pasillos) → frutas y verduras → frío → congelado.
@@ -124,6 +137,7 @@ def main():
         if f["Pasillo"] == "Servicios en el mostrador":
             continue
         por.setdefault(f["Pasillo"], []).append(f)
+    assert set(ORDEN_VISTA) == set(ORDEN) and len(ORDEN_VISTA) == len(ORDEN)
     assert set(por) == set(P) == set(ORDEN), (set(por) ^ set(P), set(por) ^ set(ORDEN))
     prods = []
     for pas, lista in por.items():
@@ -146,15 +160,19 @@ def main():
         # unidad: kg se vende por kilo (medios kilos); lo demás por pieza
         porkg = x["pr"] == "kg"
         # marca, zona, ubicación fija, contenedor, medidas [largo, ancho, alto] en cm, peso en g (vacíos hasta montar la bodega)
-        salida.append([i, x["n"], x["pr"], pid, x["p"], (1 if x["f"] else 0) | (2 if x["l"] else 0) | (4 if x["m"] else 0) | (8 if porkg else 0), "", zona_de(x["pas"], x["n"], x["pr"]), "", "", None, None])
+        r = ROT.get(str(i), {})
+        salida.append([i, x["n"], x["pr"], pid, x["p"], (1 if x["f"] else 0) | (2 if x["l"] else 0) | (4 if x["m"] else 0) | (8 if porkg else 0), "", zona_de(x["pas"], x["n"], x["pr"]), "", "", None, None, r.get("f", 0), r.get("h", "c")])
     assert len(salida) == 1000 and all(isinstance(s[4], int) and s[4] > 0 for s in salida)
-    json.dump({"v": 1, "autor": "RLR", "campos": ["id", "nombre", "presentacion", "pasillo", "precio", "banderas", "marca", "zona", "ubicacion", "contenedor", "medidas_cm", "peso_g"], "zonas": ZONAS, "banderas": {"1": "nunca falta", "2": "longevidad", "4": "con medida", "8": "por kilo"}, "pasillos": pasillos, "p": salida},
+    # Cómo se ve: pasillos en ORDEN_VISTA y, dentro de cada uno, lo que más rota primero (lo que nunca falta desempata)
+    orden = [next(p["id"] for p in pasillos if p["n"] == n) for n in ORDEN_VISTA]
+    vista = sorted(salida, key=lambda s: (orden.index(s[3]), -s[12], not s[5] & 1, s[0]))
+    json.dump({"v": 2, "autor": "RLR", "campos": ["id", "nombre", "presentacion", "pasillo", "precio", "banderas", "marca", "zona", "ubicacion", "contenedor", "medidas_cm", "peso_g", "rotacion", "hora"], "zonas": ZONAS, "banderas": {"1": "nunca falta", "2": "longevidad", "4": "con medida", "8": "por kilo"}, "pasillos": pasillos, "orden": orden, "p": vista},
               open(os.path.join(RAIZ, "publico/catalogo.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(RAIZ, "datos/catalogo-1000.csv"), "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["SKU", "Pasillo", "Producto", "Presentación", "Marca", "Precio MXN", "Nunca debe faltar", "Suma a la longevidad", "Con medida", "Zona", "Ubicación", "Contenedor", "Largo cm", "Ancho cm", "Alto cm", "Peso g"])
+        w.writerow(["SKU", "Pasillo", "Producto", "Presentación", "Marca", "Precio MXN", "Nunca debe faltar", "Suma a la longevidad", "Con medida", "Zona", "Ubicación", "Contenedor", "Largo cm", "Ancho cm", "Alto cm", "Peso g", "Rotación estimada (veces/mes por hogar)", "Hora fuerte"])
         for s in salida:
-            w.writerow([f"C30-{s[0]:04d}", pasillos[s[3]]["n"], s[1], s[2], s[6], s[4], "Sí" if s[5] & 1 else "", "Sí" if s[5] & 2 else "", "Sí" if s[5] & 4 else "", s[7], s[8], s[9], "", "", "", ""])
+            w.writerow([f"C30-{s[0]:04d}", pasillos[s[3]]["n"], s[1], s[2], s[6], s[4], "Sí" if s[5] & 1 else "", "Sí" if s[5] & 2 else "", "Sí" if s[5] & 4 else "", s[7], s[8], s[9], "", "", "", "", s[12], {"m": "mañana", "t": "tarde", "n": "noche"}.get(s[13], "cualquiera")])
     import collections; print("zonas:", dict(collections.Counter(x[7] for x in salida)))
     print("productos:", len(salida), "pasillos:", len(pasillos), "nunca faltan:", sum(1 for s in salida if s[5] & 1), "ticket promedio por producto: $", round(sum(s[4] for s in salida) / 1000, 1))
 

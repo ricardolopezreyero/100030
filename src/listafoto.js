@@ -109,6 +109,8 @@ export async function leerListaFoto(req, env, cat, registro) {
     let q = Number(x.cantidad) || 1; q = kg ? Math.min(20, Math.max(0.25, Math.round(q * 4) / 4)) : Math.min(50, Math.max(1, Math.round(q)));
     return { escrito: String(x.escrito || "").slice(0, 80), id: p ? p[0] : null, cantidad: p ? q : 1, opciones: p ? (x.opciones || []).filter((o) => o !== p[0] && cat.has(o)).slice(0, 3) : [] };
   }).filter((x) => x.escrito);
+  const nada = renglones.filter((x) => !x.id).map((x) => x.escrito.toLowerCase().replace(/\s+/g, " ").trim().slice(0, 60)).filter((x) => x.length >= 2).slice(0, 12);
+  if (nada.length) await registro.falta(nada, "foto").catch(() => {});
   console.log("lista-foto", JSON.stringify({ n: renglones.length, si: renglones.filter((x) => x.id).length, uso: r.usage }));
   return json({ ok: true, renglones });
 }

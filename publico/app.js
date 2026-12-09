@@ -70,14 +70,21 @@ const SINONIMOS = [
 const sinonimos = (s) => { let t = " " + norm(s) + " "; for (const [r, x] of SINONIMOS) t = t.replace(r, x); return t.trim(); };
 
 function cargarCatalogo(j) {
-  PAS = j.pasillos;
-  CAT = j.p.map(([id, n, pr, pas, precio, b, marca, zona, ubic, cont, medidas, peso]) => ({ id, n, pr, pas, precio, b, marca, zona, ubic, cont, medidas, peso, k: claves(n + " " + (b & 8 ? "" : pr) + " " + (marca || "")), kn: norm(n) }));
+  PAS = j.pasillos; PASV = (j.orden || PAS.map((x) => x.id)).map((i) => PAS[i]).filter(Boolean);
+  CAT = j.p.map(([id, n, pr, pas, precio, b, marca, zona, ubic, cont, medidas, peso, rot, hora]) => ({ id, n, pr, pas, precio, b, marca, zona, ubic, cont, medidas, peso, rot: rot || 0, hora: hora || "c", k: claves(n + " " + (b & 8 ? "" : pr) + " " + (marca || "")), kn: norm(n) }));
   CAT.forEach((p) => PORID.set(p.id, p));
   // Peso de cada palabra: las raras valen más (así «deslactosada» pesa más que «leche»)
   const df = new Map(); CAT.forEach((p) => new Set(p.k).forEach((w) => df.set(w, (df.get(w) || 0) + 1)));
   PESO = (w) => Math.log(1 + CAT.length / (df.get(w) || 1));
 }
-let PESO = () => 1;
+let PESO = () => 1, PASV = [];
+// RLR · «Lo más pedido»: lo que más rota, pesado por la hora (mañana desayuno, tarde comida, noche cerveza y botana);
+// máximo 5 por pasillo para que no sea pura fruta. Hoy es la rotación estimada del catálogo; con pedidos reales, se cambia.
+function masPedido(n = 24) {
+  const h = new Date().getHours(), franja = h >= 6 && h < 12 ? "m" : h >= 12 && h < 18 ? "t" : "n", por = new Map(), nombres = new Set();
+  return CAT.map((p) => [p, p.rot * (p.hora === franja ? 1.6 : p.hora === "c" ? 1.15 : 0.75)]).sort((a, b) => b[1] - a[1])
+    .filter(([p]) => { if (nombres.has(p.n)) return false; const k = por.get(p.pas) || 0; if (k >= 5) return false; por.set(p.pas, k + 1); nombres.add(p.n); return true; }).slice(0, n).map((x) => x[0]);
+}
 const porNombre = (nombre, pres) => CAT.find((p) => p.n === nombre && (!pres || p.pr === pres)) || CAT.find((p) => p.n.startsWith(nombre));
 
 // Puntaje de un producto para una búsqueda; estricto = todas las palabras deben aparecer
@@ -207,12 +214,12 @@ function pintarControles(id) {
 function pintarTodosControles() { $$("[data-ctl]").forEach((el) => { const id = el.dataset.ctl; el.innerHTML = controlHTML(PORID.get(+id)); el.closest(".art")?.classList.toggle("en", qDe(id) > 0); }); }
 
 function pintarChips() {
-  const nf = CAT.filter((p) => p.b & 1).length;
-  $("#chips").innerHTML = `<button class="chip" data-a="nunca" title="${nf} productos"><span>⭐</span>Lo que nunca falta</button>` +
-    PAS.map((s) => `<button class="chip" data-a="pasillo" data-pas="${s.id}" title="${CAT.filter((p) => p.pas === s.id).length} productos"><span>${s.ic}</span>${esc(s.c)}</button>`).join("");
+  $("#chips").innerHTML = `<button class="chip" data-a="pasillo" data-pas="top" title="Lo que más se pide a esta hora"><span>⭐</span>Lo más pedido</button>` +
+    PASV.map((s) => `<button class="chip" data-a="pasillo" data-pas="${s.id}" title="${CAT.filter((p) => p.pas === s.id).length} productos"><span>${s.ic}</span>${esc(s.c)}</button>`).join("");
 }
 function pintarSecciones() {
-  $("#secciones").innerHTML = PAS.map((s) => `<section class="seccion" id="pasillo-${s.id}" data-pas="${s.id}"><h2 class="tit"><span class="ic">${s.ic}</span>${esc(s.n)}<small>${CAT.filter((p) => p.pas === s.id).length} productos</small></h2>
+  $("#secciones").innerHTML = `<section class="seccion" id="pasillo-top" data-pas="top"><h2 class="tit"><span class="ic">⭐</span>Lo más pedido</h2>
+<div class="rejilla">${masPedido().map(tarjeta).join("")}</div></section>` + PASV.map((s) => `<section class="seccion" id="pasillo-${s.id}" data-pas="${s.id}"><h2 class="tit"><span class="ic">${s.ic}</span>${esc(s.n)}<small>${CAT.filter((p) => p.pas === s.id).length} productos</small></h2>
 <div class="rejilla">${CAT.filter((p) => p.pas === s.id).map(tarjeta).join("")}</div></section>`).join("");
   altoSecciones();
 }
@@ -272,6 +279,13 @@ function pintarBienvenida() {
 setInterval(() => { if (!$("#vistaInicio").hidden) pintarBienvenida(); }, 20000);
 
 // ───────────────────────── RLR · búsqueda y dictado
+// Lo que piden y no tenemos: se anota (solo el texto) cuando la persona deja de escribir 2.5 s, para cambiar
+// los productos que no se mueven por los que sí se buscan.
+const faltaPend = {}; let faltaT = 0;
+function anotarFalta(o, textos) {
+  faltaPend[o] = textos; clearTimeout(faltaT);
+  faltaT = setTimeout(() => { for (const [k, t] of Object.entries(faltaPend)) { if (t.length) fetch("/api/falta", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ o: k, t }), keepalive: true }).catch(() => {}); delete faltaPend[k]; } }, 2500);
+}
 let dictado = null; // { oido, lineas: [{dijo, cands, sel, q, on}] }
 function alBuscar() {
   const t = $("#q").value.trim();
@@ -281,6 +295,7 @@ function alBuscar() {
   if (trozos.length >= 2) prepararDictado(t, false); else { dictado = null; $("#dictadoBloque").hidden = true; }
   const res = buscar(trozos.length >= 2 ? trozos[trozos.length - 1] : t, true);
   const res2 = res.length ? res : buscar(t, false, 60);
+  if (trozos.length < 2) anotarFalta("busca", res.length ? [] : [t]);
   $("#vistaInicio").hidden = true; $("#vistaBusca").hidden = false;
   $("#buscaTit").innerHTML = res2.length ? `${res2.length} ${res2.length === 1 ? "producto" : "productos"} <small>para «${esc(trozos.length >= 2 ? trozos[trozos.length - 1] : t)}»</small>` : `No lo tenemos <small>Manejamos 1,000 productos; prueba con otra palabra o mira los pasillos.</small>`;
   $("#buscaRes").innerHTML = res2.map(tarjeta).join("");
@@ -290,6 +305,7 @@ function prepararDictado(texto, porVoz) {
   const trozos = partirLista(texto);
   const ls = trozos.map(entender).map((x) => ({ dijo: x.dijo, cands: x.cands, sel: x.p?.id || null, q: x.q, on: !!x.p }));
   dictado = { oido: texto, lineas: ls, porVoz };
+  anotarFalta("dicta", ls.filter((l) => !l.cands.length).map((l) => l.dijo));
   pintarDictado();
 }
 function pintarDictado() {
@@ -889,7 +905,7 @@ let instalarEvt = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalarEvt = e; });
 async function arrancar() {
   aplicarTam();
-  const [cat, tienda] = await Promise.all([fetch("/catalogo.json?v=1").then((r) => r.json()), fetch("/tienda.json?v=3").then((r) => r.json()).catch(() => TIENDA)]);
+  const [cat, tienda] = await Promise.all([fetch("/catalogo.json?v=2").then((r) => r.json()), fetch("/tienda.json?v=3").then((r) => r.json()).catch(() => TIENDA)]);
   TIENDA = { ...TIENDA, ...tienda }; $("#minLema").textContent = TIENDA.minutos;
   cargarCatalogo(cat);
   pintarChips(); pintarSecciones(); pintarListas(); pintarDestino(); pintarBienvenida(); pintarCarrito();

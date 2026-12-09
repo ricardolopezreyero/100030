@@ -87,12 +87,15 @@ def metricas():
     json.dump(met, open(MET, "w")); print("medidas:", len(met))
 
 VIS = f"{RAIZ}/datos/fotos/vision.json"
-def puntaje(r, m, v):
+def puntaje(r, m, v, flex=False):
     if "error" in m or not v: return -99
-    sim, p = v
-    if p < 0.5 or sim < 0.25 or r == 0: return -50   # el juez visual no la reconoce como el producto
+    sim, p, mg = (v + [0.05])[:3]
+    if flex:  # segundo nivel, solo si no hubo ninguna buena: «una foto normal» que sí sea el producto (luego se revisa a ojo)
+        if r < 2 or p < 0.3 or sim < 0.24 or mg < -0.03 or m["res"] < 200: return -50
+        p, mg = max(p, 0.5), max(mg, 0)
+    elif p < 0.5 or sim < 0.25 or r == 0 or mg < 0: return -50   # el juez visual no la reconoce como el producto
     if r == 1 and sim < 0.33: return -40              # el título dice otra cosa y la imagen no convence
-    s = 8 * p + 25 * (sim - 0.22) + 1.0 * r     # que sea el producto manda (visión + título)
+    s = 4 * p + 20 * (sim - 0.22) + 40 * min(mg, 0.12) + 1.0 * r   # que sea el producto (y no un platillo, persona o anaquel)
     s += 6 * m["fondo"]                         # fondo blanco (lo que más pidió Ricardo)
     s += 1.5 * min(1, m["res"] / 1000)          # resolución
     s += 1.0 * min(1, m["nitidez"] / 12)        # nitidez
@@ -104,14 +107,20 @@ def puntaje(r, m, v):
 
 def elegir():
     cand = json.load(open(CAND)); rel = json.load(open(REL)); met = json.load(open(MET)); vis = json.load(open(VIS)); el = {}
+    VET = f"{RAIZ}/datos/fotos/vetadas.json"   # revisión a ojo: { producto: [candidatas que NO son] }
+    vet = json.load(open(VET)) if os.path.exists(VET) else {}
     for k, v in cand.items():
         if not (rel.get(k) and vis.get(k)): continue
         mejores = sorted(((puntaje(rel[k][i], met.get(f"{k}:{i}", {"error": 1}), vis[k][i]), i) for i in range(len(v))), reverse=True)
-        aptas = [x for x in mejores if x[0] > 0]
+        aptas = [x for x in mejores if x[0] > 0 and vet.get(k) != "todas" and x[1] not in vet.get(k, [])]
+        flex = False
+        if not aptas and vet.get(k) != "todas":
+            flex = True; aptas = sorted(x for x in ((puntaje(rel[k][i], met.get(f"{k}:{i}", {"error": 1}), vis[k][i], True), i) for i in range(len(v)))
+                                        if x[0] > 0 and x[1] not in vet.get(k, []))[::-1]
         if aptas:
-            s, i = aptas[0]; el[k] = {**v[i], "i": i, "puntaje": s, "rel": rel[k][i], "vis": vis[k][i], **met[f"{k}:{i}"], "candidatas": len(v), "aptas": len(aptas)}
+            s, i = aptas[0]; el[k] = {**v[i], "i": i, "flex": flex, "puntaje": s, "rel": rel[k][i], "vis": vis[k][i], **met[f"{k}:{i}"], "candidatas": len(v), "aptas": len(aptas)}
     json.dump(el, open(ELEG, "w"), ensure_ascii=False, indent=0)
-    print("con foto:", len(el), "de", len(PROD), "· fondo blanco (>0.8):", sum(1 for x in el.values() if x["fondo"] > 0.8))
+    print("con foto:", len(el), "de", len(PROD), "· de segundo nivel:", sum(1 for x in el.values() if x["flex"]), "· fondo blanco (>0.8):", sum(1 for x in el.values() if x["fondo"] > 0.8))
 
 if __name__ == "__main__":
     import sys

@@ -92,7 +92,7 @@ export class Referidos extends DurableObject {
 
 const refs = (env) => env.REFERIDOS.get(env.REFERIDOS.idFromName("casa"));
 const quienDe = async (pase, u) => (pase ? cuentaDe(await verificarPase(pase, u.hostname).catch(() => null)) : null);
-const esAdmin = async (req, env, u) => {
+export const esAdmin = async (req, env, u) => {
   const pase = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const q = pase ? await verificarPase(pase, u.hostname).catch(() => null) : null;
   const lista = String(env.ADMINS || "").toLowerCase().split(/[\s,]+/).filter(Boolean);

@@ -5,7 +5,9 @@ import { DurableObject } from "cloudflare:workers";
 import { verificarPase } from "./verificar.js";
 import { atenderSolicitudes } from "./solicitudes.js";
 import { leerListaFoto } from "./listafoto.js";
-import { atenderReferidos, atribuirPedido } from "./referidos.js";
+import { atenderReferidos, atribuirPedido, esAdmin } from "./referidos.js";
+// Texto de lo que no tenemos: minúsculas, sin espacios de más, 2 a 60 letras, máximo 12 por envío
+const limpiarFaltas = (t) => [...new Set((Array.isArray(t) ? t : [t]).map((x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N} %.,-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)).filter((x) => x.length >= 2))].slice(0, 12);
 export { Referidos } from "./referidos.js";
 import { momento, cotizar, esBasico, pagoSurtidor, TURNOS, CURVA, TARIFA, PASOS } from "./motor/index.js";
 
@@ -56,6 +58,13 @@ export class Registro extends DurableObject {
   // Sin captcha: máximo 6 solicitudes por conexión por hora
   async cupoDe(k, max) { k = "qc:" + k + ":" + new Date().toISOString().slice(0, 13); const n = (await this.ctx.storage.get(k)) || 0; if (n >= max) return false; await this.ctx.storage.put(k, n + 1); return true; }
   async cupo(ip) { const k = "q:" + ip + ":" + new Date().toISOString().slice(0, 13), n = (await this.ctx.storage.get(k)) || 0; if (n >= 6) return false; await this.ctx.storage.put(k, n + 1); return true; }
+  // RLR · Lo que piden y no tenemos (buscador, dictado y foto): solo el texto y cuántas veces, sin saber quién.
+  // Es la lista para cambiar los productos que no se mueven por los que la gente sí busca (siempre 1,000).
+  async falta(textos, origen) {
+    for (const t of textos) { const k = "f:" + t, x = (await this.ctx.storage.get(k)) || { n: 0, o: {}, u: 0 }; x.n++; x.o[origen] = (x.o[origen] || 0) + 1; x.u = Date.now(); await this.ctx.storage.put(k, x); }
+    return true;
+  }
+  async faltas() { return [...(await this.ctx.storage.list({ prefix: "f:", limit: 5000 })).entries()].map(([k, x]) => ({ t: k.slice(2), ...x })).sort((a, b) => b.n - a.n); }
   async avisame(a) { const k = "a:" + Date.now() + ":" + Math.random().toString(36).slice(2, 6); await this.ctx.storage.put(k, a); return true; }
 }
 
@@ -155,6 +164,13 @@ export default {
       if (!a.contacto) return json({ error: "contacto" }, 400);
       await registro(env).avisame(a); return json({ ok: 1 });
     }
+    if (ruta === "/api/falta" && m === "POST") {
+      let d; try { d = await req.json(); } catch { return json({ error: "datos" }, 400); }
+      const ts = limpiarFaltas(d.t), o = ["busca", "dicta"].includes(d.o) ? d.o : "busca";
+      if (ts.length && (await registro(env).cupoDe("fa:" + (req.headers.get("cf-connecting-ip") || ""), 60))) await registro(env).falta(ts, o);
+      return json({ ok: 1 });
+    }
+    if (ruta === "/api/falta" && m === "GET") { if (!(await esAdmin(req, env, u))) return json({ error: "solo la casa" }, 403); return json(await registro(env).faltas()); }
     // Solicitudes de trabajo (bodega y reparto)
     if (ruta === "/api/lista-foto") return leerListaFoto(req, env, await catalogo(env, u), registro(env));
     if (ruta.startsWith("/api/solicitud")) { const r = await atenderSolicitudes(req, env, u, registro(env)); if (r) return r; }
