@@ -944,7 +944,7 @@ async function leerFoto(e) {
       return { dijo: x.escrito, cands, sel: p ? p.id : null, q: x.cantidad, on: !!p };
     });
     const si = lineas.filter((l) => l.sel).length, no = lineas.length - si;
-    dictado = { oido: `${lineas.length} renglones · ${si} los tenemos${no ? ` · ${no} no los tenemos` : ""}`, lineas, porVoz: false, foto: true };
+    dictado = { oido: `${lineas.length} ${lineas.length === 1 ? "renglón" : "renglones"} · ${si} ${si === 1 ? "lo" : "los"} tenemos${no ? ` · ${no} no ${no === 1 ? "lo" : "los"} tenemos` : ""}`, lineas, porVoz: false, foto: true };
     pintarDictado();
   } catch (err) {
     b.innerHTML = `<h3>No pudimos leer tu foto</h3><p class="oido">${esc(err.message)}</p>`;
