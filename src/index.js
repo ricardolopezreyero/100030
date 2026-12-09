@@ -39,13 +39,23 @@ export class Registro extends DurableObject {
 
 // RLR · Lista de surtido: el orden en que se recorre la bodega una sola vez (ver docs/bodega). Por zona y, dentro de
 // cada zona, por ubicación fija («3-E-07-2», «R-08-3») cuando ya exista; si no, por pasillo y producto.
-const ORDEN_ZONA = ["bultos", "limpieza", "seco", "farmacia", "alcohol", "frutas y verduras", "frio", "congelado"];
+// Bloque seco (limpieza, seco, farmacia, alcohol) = una sola parada, recorrida en el orden de pasillos del plano v2.
+const ORDEN_ZONA = { bultos: 0, limpieza: 1, seco: 1, farmacia: 1, alcohol: 1, "frutas y verduras": 2, frio: 3, congelado: 4 };
+// Mientras no haya ubicación: pasillo 1 (hogar…limpieza/lavandería) → pasillo 2 (higiene…botanas) → pasillo 3 (abarrotes) → fila G (bebidas, frutos secos, pan).
+const ORDEN_PASILLO = [
+  38, 37, 28, 29, 39, 40, 41, 26, 27,          // pasillo 1: ferretería y hogar, mascotas, papel, cocina, papelería, jardín, deporte, limpieza, lavandería
+  30, 31, 33, 32, 34, 35, 36, 25, 24, 23,      // pasillo 2: higiene, bucal, piel y sol, femenino, bebés, farmacia, vitaminas, alcohol, dulces, botanas
+  11, 12, 13, 8, 14, 15, 16, 17, 21, 18, 19,   // pasillo 3: arroz, leguminosas, latas, mariscos en lata, aceites, salsas, especias, chiles secos, harinas, desayuno, café
+  5, 20, 22, 3,                                // fila G: agua y bebidas, bebidas vegetales, frutos secos, pan y tortillas
+];
+const rangoPasillo = (id) => { const i = ORDEN_PASILLO.indexOf(id); return i < 0 ? 100 + id : i; };
+const rangoZona = (z) => ORDEN_ZONA[z] ?? 1;
 let CATALOGO = null;
 async function catalogo(env, u) { if (!CATALOGO) { const r = await env.ASSETS.fetch(new Request(new URL("/catalogo.json", u))); const j = await r.json(); CATALOGO = new Map(j.p.map((x) => [x[0], x])); } return CATALOGO; }
 export function listaDeSurtido(items, cat) {
   const cmp = new Intl.Collator("es", { numeric: true }).compare;
   return items.map(([id, q]) => { const x = cat.get(Number(id)) || []; return { id: Number(id), q, n: x[1] || "", pr: x[2] || "", pasillo: x[3] ?? 99, zona: x[7] || "seco", ubicacion: x[8] || "", contenedor: x[9] || "", peso_g: x[11] ?? null }; })
-    .sort((a, b) => (ORDEN_ZONA.indexOf(a.zona) - ORDEN_ZONA.indexOf(b.zona)) || (a.ubicacion && b.ubicacion ? cmp(a.ubicacion, b.ubicacion) : (a.ubicacion ? -1 : b.ubicacion ? 1 : 0)) || (a.pasillo - b.pasillo) || (a.id - b.id));
+    .sort((a, b) => (rangoZona(a.zona) - rangoZona(b.zona)) || (a.ubicacion && b.ubicacion ? cmp(a.ubicacion, b.ubicacion) : (a.ubicacion ? -1 : b.ubicacion ? 1 : 0)) || (rangoPasillo(a.pasillo) - rangoPasillo(b.pasillo)) || (a.id - b.id));
 }
 const sala = (env, codigo) => env.SALA.get(env.SALA.idFromName(codigo));
 const registro = (env) => env.REGISTRO.get(env.REGISTRO.idFromName("casa"));

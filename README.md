@@ -37,7 +37,7 @@ El pago es de demostración. El punto de integración está marcado en `crearPed
 
 ## Bodega (personas hoy, robots 24 h después)
 
-Cada producto ya trae su **zona** (bultos, limpieza, seco, farmacia, alcohol, frutas y verduras, frío, congelado) y los campos vacíos de **ubicación fija, contenedor, medidas y peso**, para llenarlos al montar la bodega sin migrar nada. Cada pedido guarda su **lista de surtido** en el orden del recorrido: bultos → pasillos → frutas y verduras → frío → congelado; dentro de cada zona, por ubicación cuando exista.
+Cada producto ya trae su **zona** (bultos, limpieza, seco, farmacia, alcohol, frutas y verduras, frío, congelado) y los campos vacíos de **ubicación fija, contenedor, medidas y peso**, para llenarlos al montar la bodega sin migrar nada. Cada pedido guarda su **lista de surtido** en el orden del recorrido: bultos → bloque seco (limpieza, seco, farmacia y alcohol como una sola parada) → frutas y verduras → frío → congelado. Dentro de cada parada va por ubicación cuando exista; mientras no, el bloque seco sigue el orden de pasillos del plano: pasillo 1 (hogar, mascotas, ferretería, papel, cocina, papelería, jardín, deporte, limpieza y lavandería) → pasillo 2 (higiene, bucal, piel y sol, femenino, bebés, farmacia, vitaminas, alcohol, dulces, botanas) → pasillo 3 (abarrotes) → fila G (bebidas, bebidas vegetales, frutos secos, pan y tortillas).
 
 ## Piezas
 
