@@ -208,8 +208,8 @@ function pintarTodosControles() { $$("[data-ctl]").forEach((el) => { const id = 
 
 function pintarChips() {
   const nf = CAT.filter((p) => p.b & 1).length;
-  $("#chips").innerHTML = `<button class="chip" data-a="nunca"><span>⭐</span>Lo que nunca falta<span class="ct">${nf}</span></button>` +
-    PAS.map((s) => `<button class="chip" data-a="pasillo" data-pas="${s.id}"><span>${s.ic}</span>${esc(s.c)}<span class="ct">${CAT.filter((p) => p.pas === s.id).length}</span></button>`).join("");
+  $("#chips").innerHTML = `<button class="chip" data-a="nunca" title="${nf} productos"><span>⭐</span>Lo que nunca falta</button>` +
+    PAS.map((s) => `<button class="chip" data-a="pasillo" data-pas="${s.id}" title="${CAT.filter((p) => p.pas === s.id).length} productos"><span>${s.ic}</span>${esc(s.c)}</button>`).join("");
 }
 function pintarSecciones() {
   $("#secciones").innerHTML = PAS.map((s) => `<section class="seccion" id="pasillo-${s.id}" data-pas="${s.id}"><h2 class="tit"><span class="ic">${s.ic}</span>${esc(s.n)}<small>${CAT.filter((p) => p.pas === s.id).length} productos</small></h2>
@@ -253,9 +253,9 @@ function todasLasListas() {
 }
 const totalDe = (items) => items.reduce((s, [id, q]) => s + (PORID.get(+id)?.precio || 0) * q, 0);
 function pintarListas() {
-  $("#listas").innerHTML = todasLasListas().map((l) => `<button class="lista${l.propia ? " propia" : ""}" data-a="lista" data-lista="${esc(l.id)}">
-<span class="ic">${l.ic}</span><b>${esc(l.n)}</b><span>${esc(l.d)}</span><span class="pie2"><span>${l.items.length} productos</span><em>${MXN(totalDe(l.items))}</em></span></button>`).join("") +
-    `<button class="lista nueva" data-a="nuevaLista"><span class="ic">＋</span><b>Crear mi lista</b><span>Arma tu carrito y guárdalo como lista; o dicta una.</span></button>`;
+  $("#listas").innerHTML = todasLasListas().map((l) => `<button class="lista${l.propia ? " propia" : ""}" data-a="lista" data-lista="${esc(l.id)}" title="${esc(l.d)}">
+<span class="ic">${l.ic}</span><b>${esc(l.n)}</b><span class="pie2"><span>${l.items.length} productos</span><em>${MXN(totalDe(l.items))}</em></span></button>`).join("") +
+    `<button class="lista nueva" data-a="nuevaLista" title="Arma tu carrito y guárdalo como lista; o dicta una."><span class="ic">＋</span><b>Crear mi lista</b></button>`;
 }
 
 // ───────────────────────── RLR · bienvenida y pedido en curso
@@ -267,9 +267,7 @@ function pintarBienvenida() {
     $("#bienvenida").innerHTML = `<div class="reloj">${faltan ? faltan + " min" : "¡Llegó!"}<small>${faltan ? "para que llegue" : "Tu pedido"}</small></div><div><h1>${faltan ? "Tu pedido va en camino" : "Tu pedido ya está en tu puerta"}</h1><p>Folio ${esc(o.folio)} · ${MXN(o.tot)} · ${esc(o.dir?.alias || "")}</p></div><button class="btnB chico" data-a="seguir" data-folio="${esc(o.folio)}">Ver seguimiento</button>`;
     return;
   }
-  const d = dirActual();
-  $("#bienvenida").innerHTML = `<div class="reloj">${TIENDA.minutos} min<small>a tu puerta</small></div><div><h1>${nombre ? "Hola, " + esc(nombre) + ". " : ""}¿Qué te hace falta?</h1><p>Dicta tu lista o toca una lista inteligente. Son 1,000 productos, siempre los mismos, de muy buenas marcas.</p></div>` +
-    (d ? "" : `<button class="btnB chico" data-a="destino">Elige tu dirección</button>`);
+  $("#bienvenida").innerHTML = ""; // RLR · sin pedido en curso, la tienda arranca directo: sin anuncio arriba
 }
 setInterval(() => { if (!$("#vistaInicio").hidden) pintarBienvenida(); }, 20000);
 
@@ -391,7 +389,7 @@ function carritoHTML(enHoja) {
   if (sala) h += `<div class="compartido"><b>🤝 Carrito compartido · código ${esc(sala.codigo)}</b>Lo que agreguen ${salaGente.length > 1 ? "las " + salaGente.length + " personas" : "quienes invites"} aparece aquí en vivo. <button class="liga" data-a="invitar">Invitar a otra persona</button> · <button class="liga" data-a="salirSala">Salir</button></div>`;
   if (!enHoja) h += `<div class="carCab"><h2>Tu carrito</h2><small>${ls.length ? piezasEn() + " artículos" : ""}</small></div>`;
   if (!ls.length) {
-    h += `<p class="vacio">Tu carrito está vacío. Dicta tu lista, toca una lista inteligente o agrega con el botón naranja.</p>`;
+    h += `<p class="vacio">Tu carrito está vacío.</p>`;
   } else {
     h += ls.map(({ p, q }) => `<div class="renglon"><span class="mini" aria-hidden="true"><img src="/fotos/m/${p.id}.webp" alt="" loading="lazy" onerror="this.remove()">${icDe(p)}</span><div><b>${esc(p.n)}</b><small>${esc(esKg(p) ? MXN(p.precio) + "/kg" : p.pr + " · " + MXN(p.precio))}</small>${sala && salaPor[p.id] ? `<div class="por">Lo puso ${esc(salaPor[p.id])}</div>` : ""}</div>
 <div class="der"><span class="monto">${MXN(p.precio * q)}</span><span data-ctl="${p.id}">${controlHTML(p, true)}</span></div></div>`).join("");
@@ -400,7 +398,7 @@ function carritoHTML(enHoja) {
     h += `<div class="totales"><div><span>Productos</span><span>${MXN(sub)}</span></div><div><span>${programado() ? "Envío programado" : "Envío en " + minutosEnvio() + " min"}</span><span>${env ? MXN(env) : "Gratis"}</span></div><div class="gran"><span>Total</span><span>${MXN(sub + env)}</span></div></div>` + motivoCuota(sub, env);
     if (!enHoja) h += `<div class="acciones"><button class="btnB" data-a="pagar">Pagar · ${MXN(sub + env)}</button></div>`;
   }
-  const sug = sugerencias();
+  const sug = ls.length ? sugerencias() : []; // RLR · con el carrito vacío no sugerimos nada: cero ruido
   if (sug.length) h += `<div class="olvido"><h3>${ls.length ? "¿Se te olvidó?" : "Lo que más se pide"}</h3><div class="tira">${sug.map(tarjeta).join("")}</div></div>`;
   h += `<div class="acciones">${ls.length ? `<button class="btnB borde chico" data-a="guardarLista">Guardar como lista</button>` : ""}${sala ? "" : `<button class="btnB borde chico" data-a="invitar">🤝 Invitar a alguien a este carrito</button>`}${ls.length ? `<button class="btnB borde chico" data-a="vaciar">Vaciar carrito</button>` : ""}</div>`;
   return h;
@@ -897,6 +895,7 @@ async function arrancar() {
   let tq = 0; $("#q").addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(alBuscar, 90); });
   $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { const t = $("#q").value.trim(); if (partirLista(t).length >= 2) prepararDictado(t, false); $("#q").blur(); } });
   $("#qLimpiar").onclick = () => { $("#q").value = ""; alBuscar(); $("#q").focus(); };
+  if (matchMedia("(max-width:600px)").matches) $("#q").placeholder = "Busca o dicta tu lista";
   $("#mic").onclick = dictar; $("#foto").onclick = () => $("#fotoLista").click(); $("#fotoLista").onchange = leerFoto; $("#btnDestino").onclick = () => abrirDirecciones(); $("#btnCuenta").onclick = () => abrirCuenta();
   $("#aMenos").onclick = () => ponerTam(-1); $("#aMas").onclick = () => ponerTam(1);
   $("#barraCarrito").onclick = abrirCarrito; $("#hojaCerrar").onclick = cerrarHoja; $("#velo").onclick = cerrarHoja;
