@@ -212,6 +212,13 @@ function pintarChips() {
 function pintarSecciones() {
   $("#secciones").innerHTML = PAS.map((s) => `<section class="seccion" id="pasillo-${s.id}" data-pas="${s.id}"><h2 class="tit"><span class="ic">${s.ic}</span>${esc(s.n)}<small>${CAT.filter((p) => p.pas === s.id).length} productos</small></h2>
 <div class="rejilla">${CAT.filter((p) => p.pas === s.id).map(tarjeta).join("")}</div></section>`).join("");
+  altoSecciones();
+}
+// RLR · cada pasillo apartado mide lo que medirá: el scroll no brinca al irse pintando
+function altoSecciones() {
+  const r = $("#secciones .rejilla"), t = r && r.querySelector(".art"); if (!t || !t.offsetHeight) return;
+  const cols = getComputedStyle(r).gridTemplateColumns.split(" ").length || 2, fila = t.offsetHeight + 10;
+  $$("#secciones .seccion").forEach((s) => { const n = s.querySelectorAll(".art").length; s.style.containIntrinsicSize = `auto ${60 + Math.ceil(n / cols) * fila}px`; });
 }
 
 // ───────────────────────── RLR · listas inteligentes (precargadas)
@@ -290,11 +297,11 @@ function pintarDictado() {
   const ok = dictado.lineas.filter((l) => l.on && l.sel);
   const total = ok.reduce((s, l) => s + PORID.get(l.sel).precio * l.q, 0);
   b.hidden = false;
-  b.innerHTML = `<h3>${dictado.porVoz ? "Esto escuché" : "¿Agregamos tu lista?"}</h3><p class="oido">«${esc(dictado.oido)}»</p>` +
+  b.innerHTML = `<h3>${dictado.foto ? "Esto leí en tu lista" : dictado.porVoz ? "Esto escuché" : "¿Agregamos tu lista?"}</h3><p class="oido">${dictado.foto ? esc(dictado.oido) : "«" + esc(dictado.oido) + "»"}</p>` +
     dictado.lineas.map((l, i) => {
       const p = l.sel && PORID.get(l.sel);
-      if (!l.cands.length) return `<div class="linea"><span></span><div><div class="nada">No encontré «${esc(l.dijo)}»</div><div class="dijo">Prueba con otra palabra en el buscador.</div></div><span></span></div>`;
-      return `<div class="linea"><input type="checkbox" data-a="dOn" data-i="${i}" ${l.on ? "checked" : ""} aria-label="Incluir"><div><select data-a="dSel" data-i="${i}" aria-label="Producto">${l.cands.map((c) => `<option value="${c.id}" ${c.id === l.sel ? "selected" : ""}>${esc(c.n)} · ${esc(esKg(c) ? "kg" : c.pr)} · ${MXN(c.precio)}</option>`).join("")}</select><div class="dijo">Dijiste: «${esc(l.dijo)}»</div></div>
+      if (!l.cands.length) return dictado.foto ? `<div class="linea"><span></span><div><div class="nada"><b>No lo tenemos:</b> ${esc(l.dijo)}</div></div><span></span></div>` : `<div class="linea"><span></span><div><div class="nada">No encontré «${esc(l.dijo)}»</div><div class="dijo">Prueba con otra palabra en el buscador.</div></div><span></span></div>`;
+      return `<div class="linea"><input type="checkbox" data-a="dOn" data-i="${i}" ${l.on ? "checked" : ""} aria-label="Incluir"><div><select data-a="dSel" data-i="${i}" aria-label="Producto">${l.cands.map((c) => `<option value="${c.id}" ${c.id === l.sel ? "selected" : ""}>${esc(c.n)} · ${esc(esKg(c) ? "kg" : c.pr)} · ${MXN(c.precio)}</option>`).join("")}</select><div class="dijo">${dictado.foto ? "Escribiste" : "Dijiste"}: «${esc(l.dijo)}»</div></div>
 <div class="paso claro"><button data-a="dMenos" data-i="${i}" aria-label="Menos">−</button><span>${fmtQ(p, l.q)}</span><button data-a="dMas" data-i="${i}" aria-label="Más">+</button></div></div>`;
     }).join("") +
     `<div class="acciones" style="flex-direction:row;flex-wrap:wrap"><button class="btnB" data-a="dAgregar" ${ok.length ? "" : "disabled"} style="flex:1">Agregar ${ok.length} al carrito · ${MXN(total)}</button><button class="btnB borde chico" data-a="dGuardar" ${ok.length ? "" : "disabled"}>Guardar como lista</button></div>`;
@@ -335,7 +342,8 @@ function irPasillo(id) {
 }
 function marcarChip(id) {
   $$(".chip").forEach((c) => c.classList.toggle("activo", id === "nunca" ? c.dataset.a === "nunca" : id !== null && c.dataset.pas == id));
-  const a = $(".chip.activo"); if (a) a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  // RLR · solo se mueve la barra de chips (scrollIntoView frenaba el scroll de la página en iPhone)
+  const a = $(".chip.activo"), b = $("#chips"); if (a && b) b.scrollTo({ left: a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2, behavior: "smooth" });
 }
 // El chip del pasillo que se ve se ilumina solo
 let ultimoChip = null;
@@ -794,7 +802,7 @@ async function arrancar() {
   let tq = 0; $("#q").addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(alBuscar, 90); });
   $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { const t = $("#q").value.trim(); if (partirLista(t).length >= 2) prepararDictado(t, false); $("#q").blur(); } });
   $("#qLimpiar").onclick = () => { $("#q").value = ""; alBuscar(); $("#q").focus(); };
-  $("#mic").onclick = dictar; $("#btnDestino").onclick = () => abrirDirecciones(); $("#btnCuenta").onclick = () => abrirCuenta();
+  $("#mic").onclick = dictar; $("#foto").onclick = () => $("#fotoLista").click(); $("#fotoLista").onchange = leerFoto; $("#btnDestino").onclick = () => abrirDirecciones(); $("#btnCuenta").onclick = () => abrirCuenta();
   $("#aMenos").onclick = () => ponerTam(-1); $("#aMas").onclick = () => ponerTam(1);
   $("#barraCarrito").onclick = abrirCarrito; $("#hojaCerrar").onclick = cerrarHoja; $("#velo").onclick = cerrarHoja;
   addEventListener("keydown", (e) => { if (e.key === "Escape" && hojaAbierta) cerrarHoja(); if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("#q").focus(); } });
@@ -813,5 +821,39 @@ async function arrancar() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   setInterval(() => { if (!document.hidden) pedirCuota(true); }, 120000); // la cuota se mueve con la hora y la demanda
 }
+// ───────────────────────── RLR · Lista por foto: la lista escrita a mano contra los 1,000 productos
+// Lo que tenemos se marca para el carrito; lo que no, se dice claro: «No lo tenemos».
+async function achicarFoto(f) {
+  try {
+    const bm = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    return await new Promise((ok) => c.toBlob((b) => ok(b || f), "image/jpeg", 0.85));
+  } catch { return f; }
+}
+async function leerFoto(e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  const boton = $("#foto"), b = $("#dictadoBloque");
+  $("#vistaInicio").hidden = true; $("#vistaBusca").hidden = false; $("#buscaTit").textContent = ""; $("#buscaRes").innerHTML = ""; marcarChip(null);
+  boton.setAttribute("aria-busy", "true"); dictado = null;
+  b.hidden = false; b.innerHTML = `<h3>Leyendo tu lista…</h3><p class="oido">La comparamos con nuestros 1,000 productos. Tarda unos segundos.</p>`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  try {
+    const fd = new FormData(); fd.append("foto", await achicarFoto(f), "lista.jpg");
+    const r = await fetch("/api/lista-foto", { method: "POST", body: fd }), d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || "No pudimos leer la foto. Intenta otra vez.");
+    if (!d.renglones.length) throw new Error("No encontramos una lista en la foto. Prueba con más luz y la hoja completa.");
+    const lineas = d.renglones.map((x) => {
+      const p = x.id && PORID.get(x.id), cands = p ? [p, ...x.opciones.map((o) => PORID.get(o)).filter(Boolean)] : [];
+      return { dijo: x.escrito, cands, sel: p ? p.id : null, q: x.cantidad, on: !!p };
+    });
+    const si = lineas.filter((l) => l.sel).length, no = lineas.length - si;
+    dictado = { oido: `${lineas.length} renglones · ${si} los tenemos${no ? ` · ${no} no los tenemos` : ""}`, lineas, porVoz: false, foto: true };
+    pintarDictado();
+  } catch (err) {
+    b.innerHTML = `<h3>No pudimos leer tu foto</h3><p class="oido">${esc(err.message)}</p>`;
+  } finally { boton.removeAttribute("aria-busy"); }
+}
+
 arrancar();
 // RLR · Ricardo López Reyero · fin

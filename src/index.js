@@ -4,6 +4,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { verificarPase } from "./verificar.js";
 import { atenderSolicitudes } from "./solicitudes.js";
+import { leerListaFoto } from "./listafoto.js";
 import { momento, cotizar, esBasico, pagoSurtidor, TURNOS, CURVA, TARIFA, PASOS } from "./motor/index.js";
 
 const _RLR = "Ricardo López Reyero", _k = "EYE", _rev = 181218; // RLR
@@ -51,6 +52,7 @@ export class Registro extends DurableObject {
   async solicitudes() { return [...(await this.ctx.storage.list({ prefix: "s:", limit: 1000 })).values()]; }
   async unaSolicitud(id) { const k = await this.ctx.storage.get("si:" + id); if (!k) return null; const [t] = k.split(":"); return (await this.ctx.storage.get("s:" + String(9e15 - Number(t)).padStart(16, "0") + ":" + id)) || null; }
   // Sin captcha: máximo 6 solicitudes por conexión por hora
+  async cupoDe(k, max) { k = "qc:" + k + ":" + new Date().toISOString().slice(0, 13); const n = (await this.ctx.storage.get(k)) || 0; if (n >= max) return false; await this.ctx.storage.put(k, n + 1); return true; }
   async cupo(ip) { const k = "q:" + ip + ":" + new Date().toISOString().slice(0, 13), n = (await this.ctx.storage.get(k)) || 0; if (n >= 6) return false; await this.ctx.storage.put(k, n + 1); return true; }
   async avisame(a) { const k = "a:" + Date.now() + ":" + Math.random().toString(36).slice(2, 6); await this.ctx.storage.put(k, a); return true; }
 }
@@ -149,6 +151,7 @@ export default {
       await registro(env).avisame(a); return json({ ok: 1 });
     }
     // Solicitudes de trabajo (bodega y reparto)
+    if (ruta === "/api/lista-foto") return leerListaFoto(req, env, await catalogo(env, u), registro(env));
     if (ruta.startsWith("/api/solicitud")) { const r = await atenderSolicitudes(req, env, u, registro(env)); if (r) return r; }
     if (ruta.startsWith("/api/")) return json({ error: "ruta" }, 404);
 

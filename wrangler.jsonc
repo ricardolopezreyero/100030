@@ -13,6 +13,8 @@
   "preview_urls": false,
   // Un carrito compartido por código, y el registro de pedidos y avisos de la casa
   "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }, { "name": "REGISTRO", "class_name": "Registro" }] },
+  // Lista por foto (src/listafoto.js): la llave de Claude sale de la bóveda «superleads» del Secrets Store
+  "secrets_store_secrets": [{ "binding": "ANTHROPIC", "store_id": "308dac6355cb4d7a8bef6cc8ef7ee035", "secret_name": "ANTHROPIC_API_KEY_STARTUPS" }],
   // Currículums de quienes aplican a bodega y reparto (los datos van al Registro)
   "r2_buckets": [{ "binding": "CV", "bucket_name": "super-100030-solicitudes" }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala", "Registro"] }],
