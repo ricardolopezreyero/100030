@@ -6,6 +6,8 @@
 
 **Bodega: plano y necesidades** → [docs/bodega/index.html](docs/bodega/index.html) · [página publicada](https://claude.ai/artifact/WT7DHjZ6UeZkkio7SqjsJV)
 
+**Motor de despacho, precios y pagos** → [docs/motor.md](docs/motor.md) · [simulador](https://claude.ai/artifact/9JLKtXbCxvmbL2WpiLG5z2) · `src/motor/` · `npm run probar`
+
 Un súper de **exactamente 1,000 productos**: los de más rotación en casa, de muy buenas marcas, siempre en las mismas presentaciones y a muy buenos precios. Entras, dictas lo que necesitas y llega en 30 minutos.
 
 ## Qué hace
@@ -24,7 +26,9 @@ Un súper de **exactamente 1,000 productos**: los de más rotación en casa, de 
 
 | Qué | Dónde |
 |---|---|
-| Ciudades habilitadas, costo de envío, envío gratis desde, minutos | `publico/tienda.json` |
+| Ciudades habilitadas, envío gratis desde, minutos | `publico/tienda.json` |
+| Turnos de repartidores por hora y pedidos esperados (mueven la cuota de entrega) | `motor` en `publico/tienda.json` |
+| Cuota, bono, pago de repartidor y surtidor, reglas de rutas | `src/motor/` (ver [docs/motor.md](docs/motor.md)) |
 | Productos y precios | `herramientas/catalogo.py` → `npm run catalogo` (regenera `publico/catalogo.json` y `datos/catalogo-1000.csv`) |
 | Marcas | columna `marca` del catálogo (hoy vacía) |
 | Fotos | cada tarjeta espera `/fotos/<id>.jpg` de 1000 × 1000 (una sola foto por producto) |

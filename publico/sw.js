@@ -1,5 +1,5 @@
 // RLR · 100030 · service worker: la tienda abre al instante y sigue viéndose sin señal
-const V = "c30-v1", BASE = ["/", "/app.css?v=1", "/app.js?v=1", "/catalogo.json?v=1", "/tienda.json?v=1", "/icono-192.png"];
+const V = "c30-v2", BASE = ["/", "/app.css?v=2", "/app.js?v=2", "/catalogo.json?v=1", "/tienda.json?v=2", "/icono-192.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).catch(() => {})); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

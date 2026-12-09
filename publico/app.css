@@ -121,6 +121,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .envioBarra.listo{background:var(--ok-suave);border-color:#bfe3cd;color:#145c33;font-weight:600}
 .totales{font-size:14.5px;margin:8px 0}
 .totales div{display:flex;justify-content:space-between;padding:3px 0}
+.motivo{font-size:13.5px;color:var(--su);background:var(--ac-suave);border-radius:10px;padding:7px 10px;margin:2px 0 8px}
 .totales .gran{font-size:18px;font-weight:800;border-top:1px solid var(--borde);padding-top:8px;margin-top:4px}
 .olvido h3{font-size:15px;margin:16px 0 8px}
 .olvido .tira{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:8px;overflow-x:auto;padding-bottom:6px}

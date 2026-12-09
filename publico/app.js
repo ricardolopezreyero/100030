@@ -16,7 +16,8 @@ const LS = {
 const uid = () => Math.random().toString(36).slice(2, 9);
 const ahora = () => Date.now();
 
-let CAT = [], PAS = [], TIENDA = { minutos: 30, envio: 39, envioGratisDesde: 599, ciudades: [] };
+let CAT = [], PAS = [], TIENDA = { minutos: 30, envio: 29, envioGratisDesde: 599, ciudades: [] };
+let COT = null; // cotización del motor: la cuota de entrega cambia con la hora y la demanda; vale 10 minutos
 const PORID = new Map();
 
 // ───────────────────────── RLR · estado (las claves c30_* viajan con la cuenta de CapitalTorreon)
@@ -144,7 +145,26 @@ function entender(trozo) {
 const qDe = (id) => carrito[id] || 0;
 const lineas = () => Object.entries(carrito).map(([id, q]) => ({ p: PORID.get(+id), q })).filter((x) => x.p && x.q > 0);
 const subtotal = () => lineas().reduce((s, x) => s + x.p.precio * x.q, 0);
-const envioDe = (sub) => (sub >= TIENDA.envioGratisDesde || sub === 0 ? 0 : TIENDA.envio);
+const programado = () => !!pago.cuando && pago.cuando !== "ya";
+const envioDe = (sub) => {
+  if (sub === 0 || sub >= TIENDA.envioGratisDesde) return 0;
+  if (programado() || COT?.inmediata === false) return COT?.programada ?? 19;
+  return COT?.cuota ?? TIENDA.envio;
+};
+// RLR · Motor: pide la cuota al servidor (con los precios del catálogo y lo básico que nunca sube). Si cambia, se repinta.
+let tCuota = 0;
+function pedirCuota(ya) {
+  clearTimeout(tCuota);
+  tCuota = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/cuota", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: lineas().map(({ p, q }) => [p.id, q]), cuando: programado() ? "prog" : "ya" }) });
+      if (!r.ok) return; const c = await r.json(); const antes = COT ? [COT.cuota, COT.programada, COT.motivo, COT.eta, COT.paso].join() : ""; COT = c;
+      if (antes !== [c.cuota, c.programada, c.motivo, c.eta, c.paso].join()) { pintarCarrito(true); if (hojaAbierta === "pago") refrescarTotalesPago(); }
+    } catch {}
+  }, ya ? 0 : 500);
+}
+const motivoCuota = (sub, env) => (COT && env && !programado() && COT.motivo ? `<div class="motivo">${esc(COT.motivo)}.${COT.programada < env ? " Programado cuesta " + MXN(COT.programada) + "." : ""} Desde ${MXN(TIENDA.envioGratisDesde)} el envío es gratis.</div>` : "");
+const minutosEnvio = () => (COT && COT.paso >= 2 && !programado() ? "unos " + COT.eta : TIENDA.minutos);
 const piezasEn = () => lineas().reduce((s, x) => s + (esKg(x.p) ? 1 : x.q), 0);
 function ponerQ(id, q, silencio) {
   const p = PORID.get(+id); if (!p) return;
@@ -367,7 +387,7 @@ function carritoHTML(enHoja) {
 <div class="der"><span class="monto">${MXN(p.precio * q)}</span><span data-ctl="${p.id}">${controlHTML(p, true)}</span></div></div>`).join("");
     h += sub >= TIENDA.envioGratisDesde ? `<div class="envioBarra listo">🎉 Tu envío es gratis</div>`
       : `<div class="envioBarra">Te faltan <b>${MXN(falta)}</b> para el envío gratis<div class="pista"><i style="width:${Math.min(100, (sub / TIENDA.envioGratisDesde) * 100)}%"></i></div></div>`;
-    h += `<div class="totales"><div><span>Productos</span><span>${MXN(sub)}</span></div><div><span>Envío en ${TIENDA.minutos} min</span><span>${env ? MXN(env) : "Gratis"}</span></div><div class="gran"><span>Total</span><span>${MXN(sub + env)}</span></div></div>`;
+    h += `<div class="totales"><div><span>Productos</span><span>${MXN(sub)}</span></div><div><span>${programado() ? "Envío programado" : "Envío en " + minutosEnvio() + " min"}</span><span>${env ? MXN(env) : "Gratis"}</span></div><div class="gran"><span>Total</span><span>${MXN(sub + env)}</span></div></div>` + motivoCuota(sub, env);
     if (!enHoja) h += `<div class="acciones"><button class="btnB" data-a="pagar">Pagar · ${MXN(sub + env)}</button></div>`;
   }
   const sug = sugerencias();
@@ -375,7 +395,8 @@ function carritoHTML(enHoja) {
   h += `<div class="acciones">${ls.length ? `<button class="btnB borde chico" data-a="guardarLista">Guardar como lista</button>` : ""}${sala ? "" : `<button class="btnB borde chico" data-a="invitar">🤝 Invitar a alguien a este carrito</button>`}${ls.length ? `<button class="btnB borde chico" data-a="vaciar">Vaciar carrito</button>` : ""}</div>`;
   return h;
 }
-function pintarCarrito() {
+function pintarCarrito(deCuota) {
+  if (!deCuota) pedirCuota();
   const sub = subtotal(), env = envioDe(sub), n = piezasEn();
   $("#lateral").innerHTML = carritoHTML(false);
   const bc = $("#barraCarrito"); bc.hidden = !n && !sala;
@@ -499,10 +520,18 @@ function guardarFactura(f) { const i = fact.lista.findIndex((x) => x.id === f.id
 let pago = { paso: 1, cuando: "ya", notas: "", invitado: false };
 function abrirPago() {
   if (!lineas().length) { avisar("Tu carrito está vacío"); return; }
-  pago = { ...pago, paso: 1 }; abrirHoja("pago", "Pagar", "", false); pintarPago();
+  pago = { ...pago, paso: 1 }; if (COT?.inmediata === false && pago.cuando === "ya") pago.cuando = horarios()[0]; pedirCuota(true); abrirHoja("pago", "Pagar", "", false); pintarPago();
 }
 function pasosHTML() { const n = ["Entrega", "Factura", "Pago"]; return `<div class="paso3">${n.map((x, i) => `<span class="${i + 1 < pago.paso ? "ya" : i + 1 === pago.paso ? "aqui" : ""}">${i + 1}. ${x}</span>`).join("")}</div>`; }
-function resumenHTML() { const sub = subtotal(), env = envioDe(sub); return `<div class="totales"><div><span>${piezasEn()} artículos</span><span>${MXN(sub)}</span></div><div><span>Envío</span><span>${env ? MXN(env) : "Gratis"}</span></div><div class="gran"><span>Total</span><span>${MXN(sub + env)}</span></div></div>`; }
+function resumenHTML() { const sub = subtotal(), env = envioDe(sub); return `<div class="resumen"><div class="totales"><div><span>${piezasEn()} artículos</span><span>${MXN(sub)}</span></div><div><span>Envío</span><span>${env ? MXN(env) : "Gratis"}</span></div><div class="gran"><span>Total</span><span>${MXN(sub + env)}</span></div></div>${motivoCuota(sub, env)}</div>`; }
+// Cuando cambia la cuota con la hoja de pago abierta: solo se cambian los totales (no se borra lo que se está escribiendo)
+function refrescarTotalesPago() {
+  const r = $("#hojaCuerpo .resumen"); if (r) r.outerHTML = resumenHTML();
+  const b = $("#btnPagar"); if (b && !b.disabled) b.textContent = "Pagar " + MXN(subtotal() + envioDe(subtotal()));
+  if (pago.paso === 1) { const ya = $("#cuandoYa"), pr = $("#cuandoProg"); if (ya) ya.innerHTML = textoYa(); if (pr) pr.innerHTML = textoProg(); }
+}
+function textoYa() { const sub = subtotal(), g = sub >= TIENDA.envioGratisDesde; if (COT?.inmediata === false) return "Ahora hay demasiados pedidos: por unos minutos solo programado"; return `Llega en ${COT && COT.paso >= 2 ? "unos " + COT.eta + " minutos (al seguir, aceptas esa hora)" : TIENDA.minutos + " minutos o menos"} · envío ${g ? "gratis" : MXN(COT?.cuota ?? TIENDA.envio)}`; }
+function textoProg() { const g = subtotal() >= TIENDA.envioGratisDesde; return `Elige el día y la hora · envío ${g ? "gratis" : MXN(COT?.programada ?? 19)}`; }
 function pintarPago() {
   const q = window.LoginCT?.quien?.(), sub = subtotal(), tot = sub + envioDe(sub);
   let h = pasosHTML(), pie = "";
@@ -511,8 +540,8 @@ function pintarPago() {
     const ds = dirs.lista;
     h += `<div class="bloque"><h3>¿A dónde? <button class="liga" data-a="dirMostrarNueva2">＋ Nueva</button></h3>` + (ds.length ? ds.map((d) => `<label class="opcion${d.id === dirs.sel ? " sel" : ""}"><input type="radio" name="pDir" value="${esc(d.id)}" ${d.id === dirs.sel ? "checked" : ""} data-a="pDir"><span><b>${esc(d.alias)} · recibe ${esc(d.recibe)}</b><small>${esc(d.calle)}${d.int ? " int. " + esc(d.int) : ""}, ${esc(d.col)}, ${esc(d.ciudad)} · CP ${esc(d.cp)} · ${esc(d.tel)}</small></span></label>`).join("") : "") +
       `<div id="pNueva" ${ds.length ? "hidden" : ""}>${formDireccion()}</div></div>`;
-    h += `<div class="bloque"><h3>¿Cuándo?</h3><label class="opcion${pago.cuando === "ya" ? " sel" : ""}"><input type="radio" name="pCuando" value="ya" data-a="pCuando" ${pago.cuando === "ya" ? "checked" : ""}><span><b>Lo antes posible</b><small>Llega en ${TIENDA.minutos} minutos o menos</small></span></label>` +
-      `<label class="opcion${pago.cuando !== "ya" ? " sel" : ""}"><input type="radio" name="pCuando" value="prog" data-a="pCuando" ${pago.cuando !== "ya" ? "checked" : ""}><span><b>Programar</b><small>Elige el día y la hora</small></span></label>` +
+    h += `<div class="bloque"><h3>¿Cuándo?</h3><label class="opcion${pago.cuando === "ya" ? " sel" : ""}"><input type="radio" name="pCuando" value="ya" data-a="pCuando" ${pago.cuando === "ya" ? "checked" : ""}><span><b>Lo antes posible</b><small id="cuandoYa">${textoYa()}</small></span></label>` +
+      `<label class="opcion${pago.cuando !== "ya" ? " sel" : ""}"><input type="radio" name="pCuando" value="prog" data-a="pCuando" ${pago.cuando !== "ya" ? "checked" : ""}><span><b>Programar</b><small id="cuandoProg">${textoProg()}</small></span></label>` +
       (pago.cuando !== "ya" ? `<div class="campo"><select id="pHora">${horarios().map((x) => `<option ${x === pago.cuando ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>` : "") +
       `<div class="campo"><label for="pNotas">Nota para quien entrega <span class="ayuda">(opcional)</span></label><input id="pNotas" maxlength="140" value="${esc(pago.notas)}" placeholder="Toca el timbre dos veces"></div></div>`;
     h += resumenHTML(); pie = `<button class="btnB" data-a="p1">Seguir · factura</button>`;
@@ -573,7 +602,7 @@ async function pagoPaso3() {
 async function crearPedido() {
   const sub = subtotal(), env = envioDe(sub), d = dirActual(), f = fact.quiere ? fact.lista.find((x) => x.id === fact.sel) : null;
   const folio = "C30-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const pedido = { folio, t: ahora(), items: lineas().map(({ p, q }) => [p.id, q, p.precio]), sub, env, tot: sub + env, dir: d, cuando: pago.cuando, notas: pago.notas, fac: f ? { rfc: f.rfc, razon: f.razon, reg: f.reg, uso: f.uso, cp: f.cp, correo: f.correo } : null, pago: "demo" };
+  const pedido = { folio, t: ahora(), items: lineas().map(({ p, q }) => [p.id, q, p.precio]), sub, env, tot: sub + env, dir: d, cuando: pago.cuando, notas: pago.notas, fac: f ? { rfc: f.rfc, razon: f.razon, reg: f.reg, uso: f.uso, cp: f.cp, correo: f.correo } : null, pago: "demo", cot: COT ? { envio: env, nivel: COT.nivel, t: COT.t, vence: COT.vence } : null };
   pedidos.unshift(pedido); guardar.pedidos();
   try { await fetch("/api/pedido", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pedido, pase: window.LoginCT?.pase?.() || "" }) }); } catch {}
   carrito = {}; guardar.carrito();
@@ -712,7 +741,7 @@ document.addEventListener("click", async (e) => {
     case "invitado": pago.invitado = true; pintarPago(); break;
     case "dirMostrarNueva2": $("#pNueva").hidden = false; revisarCiudad(); $("#fCalle")?.focus(); break;
     case "pDir": dirs.sel = b.value; guardar.dirs(); pintarDestino(); $$('[name="pDir"]').forEach((r) => r.closest(".opcion").classList.toggle("sel", r.checked)); break;
-    case "pCuando": pago.notas = ($("#pNotas")?.value || "").trim(); pago.cuando = b.value === "ya" ? "ya" : horarios()[0]; pintarPago(); break;
+    case "pCuando": pago.notas = ($("#pNotas")?.value || "").trim(); pago.cuando = b.value === "ya" && COT?.inmediata !== false ? "ya" : horarios()[0]; pintarPago(); pintarCarrito(); break;
     case "p1": pagoPaso1(); break;
     case "pFac": fact.quiere = b.value === "si"; guardar.fact(); pintarPago(); break;
     case "pFacSel": fact.sel = b.value; guardar.fact(); $$('[name="pFacSel"]').forEach((r) => r.closest(".opcion").classList.toggle("sel", r.checked)); break;
@@ -756,7 +785,7 @@ let instalarEvt = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalarEvt = e; });
 async function arrancar() {
   aplicarTam();
-  const [cat, tienda] = await Promise.all([fetch("/catalogo.json?v=1").then((r) => r.json()), fetch("/tienda.json?v=1").then((r) => r.json()).catch(() => TIENDA)]);
+  const [cat, tienda] = await Promise.all([fetch("/catalogo.json?v=1").then((r) => r.json()), fetch("/tienda.json?v=2").then((r) => r.json()).catch(() => TIENDA)]);
   TIENDA = { ...TIENDA, ...tienda }; $("#minLema").textContent = TIENDA.minutos;
   cargarCatalogo(cat);
   pintarChips(); pintarSecciones(); pintarListas(); pintarDestino(); pintarBienvenida(); pintarCarrito();
@@ -782,6 +811,7 @@ async function arrancar() {
   if (m) salaUnirse(m[1].toUpperCase()); else if (sala) salaSondeo();
   if (new URLSearchParams(location.search).get("pagar") === "1" && lineas().length) abrirPago();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  setInterval(() => { if (!document.hidden) pedirCuota(true); }, 120000); // la cuota se mueve con la hora y la demanda
 }
 arrancar();
 // RLR · Ricardo López Reyero · fin

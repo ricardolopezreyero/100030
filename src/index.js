@@ -3,6 +3,7 @@
 // pedidos y los «avísame cuando lleguen a mi ciudad».
 import { DurableObject } from "cloudflare:workers";
 import { verificarPase } from "./verificar.js";
+import { momento, cotizar, esBasico, pagoSurtidor, TURNOS, CURVA, TARIFA, PASOS } from "./motor/index.js";
 
 const _RLR = "Ricardo López Reyero", _k = "EYE", _rev = 181218; // RLR
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -33,7 +34,17 @@ export class Sala extends DurableObject {
 
 // RLR · El registro de la casa: pedidos (sin datos de tarjeta) y personas que esperan su ciudad
 export class Registro extends DurableObject {
-  async pedido(p) { await this.ctx.storage.put("p:" + p.folio, p); return true; }
+  async pedido(p) {
+    await this.ctx.storage.put("p:" + p.folio, p);
+    const k = "h:" + horaClave(Date.now()); await this.ctx.storage.put(k, ((await this.ctx.storage.get(k)) || 0) + 1); // pedidos por hora para el motor
+    return true;
+  }
+  // Pedidos de los últimos 60 minutos (la hora en curso + la parte que falta de la anterior)
+  async ultimaHora() {
+    const t = Date.now(), f = (t % 3600000) / 3600000;
+    const [a, b] = await Promise.all([this.ctx.storage.get("h:" + horaClave(t)), this.ctx.storage.get("h:" + horaClave(t - 3600000))]);
+    return (a || 0) + (b || 0) * (1 - f);
+  }
   async avisame(a) { const k = "a:" + Date.now() + ":" + Math.random().toString(36).slice(2, 6); await this.ctx.storage.put(k, a); return true; }
 }
 
@@ -57,6 +68,18 @@ export function listaDeSurtido(items, cat) {
   return items.map(([id, q]) => { const x = cat.get(Number(id)) || []; return { id: Number(id), q, n: x[1] || "", pr: x[2] || "", pasillo: x[3] ?? 99, zona: x[7] || "seco", ubicacion: x[8] || "", contenedor: x[9] || "", peso_g: x[11] ?? null }; })
     .sort((a, b) => (rangoZona(a.zona) - rangoZona(b.zona)) || (a.ubicacion && b.ubicacion ? cmp(a.ubicacion, b.ubicacion) : (a.ubicacion ? -1 : b.ubicacion ? 1 : 0)) || (rangoPasillo(a.pasillo) - rangoPasillo(b.pasillo)) || (a.id - b.id));
 }
+// RLR · Motor: la cuota de entrega se calcula aquí con los precios del catálogo (no con lo que mande el navegador)
+const horaClave = (t) => new Date(t).toISOString().slice(0, 13);
+const horaLocal = (zona) => Number(new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", timeZone: zona || "America/Monterrey" }).format(new Date()));
+let TIENDA = null;
+async function tienda(env, u) { if (!TIENDA) { try { TIENDA = await (await env.ASSETS.fetch(new Request(new URL("/tienda.json", u)))).json(); } catch { TIENDA = {}; } } return TIENDA; }
+async function cotizacion(env, u, items, cuando) {
+  const [cat, ti, ult] = await Promise.all([catalogo(env, u), tienda(env, u), registro(env).ultimaHora().catch(() => 0)]);
+  let sub = 0, hayBasico = false;
+  for (const [id, q] of (Array.isArray(items) ? items : []).slice(0, 1000)) { const x = cat.get(Number(id)); const n = Number(q); if (!x || !(n > 0)) continue; sub += x[4] * n; if (esBasico({ n: x[1], pasillo: x[3] })) hayBasico = true; }
+  const mo = momento({ hora: horaLocal(ti.motor?.zona), pedidosUltimaHora: ult, turnos: ti.motor?.turnos || TURNOS, curva: ti.motor?.curva || CURVA });
+  return cotizar({ momento: mo, subtotal: Math.round(sub * 100) / 100, hayBasico, cuando: cuando === "ya" || !cuando ? "ya" : "prog", gratisDesde: ti.envioGratisDesde ?? 599 });
+}
 const sala = (env, codigo) => env.SALA.get(env.SALA.idFromName(codigo));
 const registro = (env) => env.REGISTRO.get(env.REGISTRO.idFromName("casa"));
 const vista = (s) => (s ? { v: s.v, items: s.items, gente: s.gente, pagado: s.pagado } : { error: "no" });
@@ -65,6 +88,18 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url), ruta = u.pathname, m = req.method;
     if (ruta === "/api/salud") return json({ ok: 1, productos: 1000 });
+
+    // Motor: cotización de la cuota de entrega (vale 10 minutos; lo que se ve antes de pagar es lo que se cobra)
+    if (ruta === "/api/cuota") {
+      let d = {}; if (m === "POST") { try { d = await req.json(); } catch { return json({ error: "datos" }, 400); } }
+      return json(await cotizacion(env, u, d.items, d.cuando));
+    }
+    // Motor: el día completo, hora por hora, para el equipo (presión, cuota, bono y paso de protección)
+    if (ruta === "/api/motor" && m === "GET") {
+      const ti = await tienda(env, u), turnos = ti.motor?.turnos || TURNOS, curva = ti.motor?.curva || CURVA;
+      const horas = Object.keys(curva).map((h) => { const mo = momento({ hora: +h, turnos, curva }); return { ...mo, cuota: cotizar({ momento: mo }).cuota }; });
+      return json({ ahora: await cotizacion(env, u, [], "ya"), horas, tarifa: TARIFA, pasos: PASOS });
+    }
 
     // Carrito compartido
     if (ruta === "/api/sala" && m === "POST") {
@@ -91,8 +126,14 @@ export default {
       const p = { folio: String(d.folio || "").slice(0, 30), t: Date.now(), items: Array.isArray(d.items) ? d.items.slice(0, 1000) : [], sub: +d.sub || 0, env: +d.env || 0, tot: +d.tot || 0, dir: d.dir || null, cuando: String(d.cuando || "").slice(0, 60), notas: String(d.notas || "").slice(0, 200), fac: d.fac || null, pago: "demo", cuenta: quien ? { sub: quien.sub, email: quien.email, name: quien.name } : null, ciudad: req.cf?.city || "" };
       if (!/^C30-[\w-]+$/.test(p.folio)) return json({ error: "folio" }, 400);
       try { p.surtido = listaDeSurtido(p.items, await catalogo(env, u)); } catch {}
+      // Motor: la cuota que el cliente vio y aceptó se respeta; se guarda junto a la del momento y el variable del surtidor
+      try {
+        const cat = await catalogo(env, u), c = await cotizacion(env, u, p.items, p.cuando || "ya"), vio = d.cot && +d.cot.vence > Date.now() ? +d.cot.envio : null;
+        p.motor = { nivel: c.nivel, presion: c.presion, bono: c.bono, cuotaAhora: c.envio, cuotaVista: vio, cobrado: p.env, respetada: vio === null || vio === p.env,
+          surtidor: pagoSurtidor({ articulos: p.items.reduce((s, x) => s + (cat.get(Number(x[0]))?.[2] === "kg" ? 1 : Math.ceil(Number(x[1]) || 0)), 0), bono: c.bono }) };
+      } catch {}
       await registro(env).pedido(p);
-      return json({ ok: 1, folio: p.folio, surtido: (p.surtido || []).map((x) => [x.zona, x.ubicacion, x.n, x.q]) });
+      return json({ ok: 1, folio: p.folio, motor: p.motor ? { nivel: p.motor.nivel, cobrado: p.motor.cobrado, respetada: p.motor.respetada, surtidor: p.motor.surtidor.total } : null, surtido: (p.surtido || []).map((x) => [x.zona, x.ubicacion, x.n, x.q]) });
     }
     if (ruta === "/api/avisame" && m === "POST") {
       let d; try { d = await req.json(); } catch { return json({ error: "datos" }, 400); }

@@ -6,7 +6,10 @@
     "catalogo": "python3 -I herramientas/catalogo.py",
     "dev": "wrangler dev --port 8830 --local-upstream localhost:8830",
     "revisar": "node --check src/index.js && node --check publico/app.js && node --check publico/sw.js && node herramientas/revisar.mjs",
-    "desplegar": "npm run revisar && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID wrangler deploy"
+    "desplegar": "npm run revisar && npm run probar && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID wrangler deploy",
+    "probar": "node --test \"pruebas/*.test.mjs\""
   },
-  "devDependencies": { "wrangler": "^4" }
+  "devDependencies": {
+    "wrangler": "^4"
+  }
 }

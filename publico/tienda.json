@@ -1,7 +1,13 @@
 {
   "nota": "RLR · Lo único que cambia al crecer: las ciudades habilitadas (on: true) y las reglas de envío.",
   "minutos": 30,
-  "envio": 39,
+  "envio": 29,
+  "motor": {
+    "nota": "RLR · La cuota de entrega la pone el motor (src/motor): $19/$29/$39/$49 según la presión. Turnos = repartidores con turno apartado por hora (hora de Torreón). Curva = pedidos por hora esperados; el motor usa lo mayor entre esto y lo que de verdad entra.",
+    "zona": "America/Monterrey",
+    "turnos": { "7": 2, "8": 2, "9": 3, "10": 3, "11": 3, "12": 5, "13": 5, "14": 5, "15": 4, "16": 4, "17": 4, "18": 5, "19": 6, "20": 6, "21": 6, "22": 4, "23": 2 },
+    "curva": { "7": 3, "8": 6, "9": 8, "10": 9, "11": 10, "12": 13, "13": 16, "14": 15, "15": 10, "16": 9, "17": 11, "18": 15, "19": 20, "20": 22, "21": 16, "22": 9, "23": 4 }
+  },
   "envioGratisDesde": 599,
   "ciudades": [
     { "n": "Torreón", "e": "Coahuila", "on": true },
