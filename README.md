@@ -1,0 +1,48 @@
+# 100030 · Mil productos, en tu casa en 30 minutos
+
+**En vivo:** https://100030.capitaltorreon.com
+
+<!-- RLR · Ricardo López Reyero -->
+
+Un súper de **exactamente 1,000 productos**: los de más rotación en casa, de muy buenas marcas, siempre en las mismas presentaciones y a muy buenos precios. Entras, dictas lo que necesitas y llega en 30 minutos.
+
+## Qué hace
+
+- **Catálogo de 1,000** en 42 pasillos, ordenados para llegar con el menor número de toques: lo que más se compra primero y, dentro de cada pasillo, lo que «nunca debe faltar» arriba.
+- **Dictado de listas** (voz en español de México, o el micrófono del teclado): «dos kilos de plátano, leche deslactosada, huevo de 30 y tortillas» → propone cada producto con su cantidad y se agrega todo de un toque. Entiende kilos, medios kilos, docenas, presentaciones («papel de 12 rollos») y nombres con número («pañales etapa 4»).
+- **Listas inteligentes** precargadas (Despensa de la semana, Desayuno, Carne asada, Lunch escolar, Limpieza del mes, Bebé, Botiquín, Reunión, Perro, Gato, Para vivir más y mejor), **Lo de siempre** (sale de tus pedidos) y tus propias listas.
+- **Carrito que invita a más**: «¿Se te olvidó?» con complementos, lo de siempre y lo básico; barra para el envío gratis; y **carrito compartido**: mandas una liga por WhatsApp y otras personas agregan al mismo carrito, en vivo.
+- **Direcciones** solo en ciudades habilitadas; las demás dicen «Próximamente» y piden un «avísame».
+- **Datos de facturación** (RFC, razón social, régimen, CP fiscal, uso del CFDI, correo).
+- **Pago de demostración**: solo acepta la tarjeta de prueba 4242 4242 4242 4242; nada de la tarjeta sale del navegador. Luego, seguimiento de 30 minutos (Recibido → Surtiendo → En camino → Entregado).
+- **Login de CapitalTorreon** (login.capitaltorreon.com): todo funciona sin cuenta; con cuenta, direcciones, facturación, listas, pedidos y carrito viajan a cualquier equipo.
+- App instalable desde el navegador, A−/A+, tarjeta de WhatsApp propia (también para las ligas de carrito compartido).
+
+## Lo que se cambia seguido
+
+| Qué | Dónde |
+|---|---|
+| Ciudades habilitadas, costo de envío, envío gratis desde, minutos | `publico/tienda.json` |
+| Productos y precios | `herramientas/catalogo.py` → `npm run catalogo` (regenera `publico/catalogo.json` y `datos/catalogo-1000.csv`) |
+| Marcas | columna `marca` del catálogo (hoy vacía) |
+| Fotos | cada tarjeta espera `/fotos/<id>.jpg` de 1000 × 1000 (una sola foto por producto) |
+| Listas inteligentes, complementos | `LISTAS_CASA` y `COMPLEMENTOS` en `publico/app.js` |
+
+## Cobro (pendiente)
+
+El pago es de demostración. El punto de integración está marcado en `crearPedido()` de `publico/app.js`: ahí se pedirá la liga de pago a **Cobro SuperLeads** (motor **Orkesta Pay**) y el pedido se creará al confirmarse el pago.
+
+## Piezas
+
+- Worker `super-100030` (cuenta CapitalTorreon `93695b…`), dominio `100030.capitaltorreon.com`.
+- Durable Objects: `Sala` (un carrito compartido por código, se borra a los 7 días) y `Registro` (pedidos sin datos de tarjeta y avisos de ciudad).
+- Login: `login.capitaltorreon.com/login.js` con `data-prefs` = `c30_carrito, c30_dirs, c30_fact, c30_listas, c30_pedidos, c30_ajustes`. Ver «El camino del login» en el repo `login-capitaltorreon`.
+
+## Trabajar
+
+```bash
+npm install
+npm run dev          # http://localhost:8830
+npm run revisar      # 1,000 exactos, precios y nombres de listas
+npm run desplegar    # revisa y publica
+```

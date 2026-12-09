@@ -1,0 +1,18 @@
+// RLR · 100030 en 100030.capitaltorreon.com — Ricardo López Reyero
+// Un Worker: publica la tienda (publico/), lleva los carritos compartidos y guarda pedidos y «avísame».
+// Probar: npm run dev · Publicar: npm run desplegar
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "super-100030",
+  "account_id": "93695b987a7460c681c06ca4df901ef4",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/c/*"] },
+  "routes": [{ "pattern": "100030.capitaltorreon.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Un carrito compartido por código, y el registro de pedidos y avisos de la casa
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }, { "name": "REGISTRO", "class_name": "Registro" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala", "Registro"] }],
+  "observability": { "enabled": true }
+}

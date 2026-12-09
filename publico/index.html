@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- RLR · 100030 · Mil productos en 30 minutos · CapitalTorreon · Ricardo López Reyero -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>100030 · Mil productos, en tu casa en 30 minutos</title>
+<meta name="description" content="El súper de 1,000 productos: los que más se usan en casa, de muy buenas marcas, a muy buenos precios y en tu puerta en 30 minutos. Dicta tu lista y listo.">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<meta name="build" content="eye">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="100030">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CapitalTorreon">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="100030 · Mil productos, en tu casa en 30 minutos">
+<meta property="og:description" content="Los 1,000 productos que más se usan en casa, de muy buenas marcas y a muy buenos precios. Dicta tu lista y llega en 30 minutos.">
+<meta property="og:url" content="https://100030.capitaltorreon.com/">
+<meta property="og:image" content="https://100030.capitaltorreon.com/og.jpg?v=1">
+<meta property="og:image:secure_url" content="https://100030.capitaltorreon.com/og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="100030: mil productos, en tu casa en 30 minutos">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/app.css?v=1">
+</head>
+<body>
+<header class="tcab" id="cab">
+  <div class="barra">
+    <a class="marca" href="/" aria-label="100030, inicio">
+      <span class="logo"><b>1000</b><i>30</i></span>
+      <span class="lema"><b>Mil productos</b><span>en tu casa en <em id="minLema">30</em> min</span></span>
+    </a>
+    <button class="destino" id="btnDestino" type="button" aria-label="Elegir dirección de entrega">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <span><small>Entregar en</small><b id="destinoTx">Elige tu dirección</b></span>
+    </button>
+    <span class="esp"></span>
+    <div class="tam" role="group" aria-label="Tamaño del texto">
+      <button type="button" id="aMenos" aria-label="Texto más chico">A−</button>
+      <button type="button" id="aMas" aria-label="Texto más grande">A+</button>
+    </div>
+    <button class="icono" id="btnCuenta" type="button" aria-label="Mi cuenta: direcciones, facturación, listas y pedidos">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </button>
+    <div data-login-ct class="login-ranura"></div>
+  </div>
+  <div class="busca">
+    <label class="caja" for="q">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Busca o dicta tu lista: «2 kilos de plátano, leche y huevo»">
+      <button type="button" class="limpiar" id="qLimpiar" aria-label="Borrar búsqueda" hidden>×</button>
+    </label>
+    <button type="button" class="mic" id="mic" aria-label="Dictar mi lista">
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span>Dictar</span>
+    </button>
+  </div>
+  <nav class="chips" id="chips" aria-label="Pasillos"></nav>
+</header>
+
+<main id="main" class="main">
+  <div class="cuerpo" id="cuerpo">
+    <section id="vistaInicio">
+      <div class="bienvenida" id="bienvenida"></div>
+      <h2 class="tit">Listas inteligentes <small>Un toque y se llena el carrito</small></h2>
+      <div class="listas" id="listas"></div>
+      <div id="secciones"></div>
+    </section>
+    <section id="vistaBusca" hidden>
+      <div class="dictado" id="dictadoBloque" hidden></div>
+      <h2 class="tit" id="buscaTit"></h2>
+      <div class="rejilla" id="buscaRes"></div>
+    </section>
+  </div>
+  <aside class="lateral" id="lateral" aria-label="Tu carrito"></aside>
+</main>
+
+<button class="barraCarrito" id="barraCarrito" type="button" hidden>
+  <span class="bcCuenta" id="bcN">0</span>
+  <span class="bcTx"><b>Ver carrito</b><small id="bcEnvio"></small></span>
+  <span class="bcTotal" id="bcTotal">$0</span>
+</button>
+
+<div class="velo" id="velo" hidden></div>
+<section class="hoja" id="hoja" role="dialog" aria-modal="true" hidden>
+  <div class="hojaCab"><h2 id="hojaTit"></h2><button type="button" class="cerrar" id="hojaCerrar" aria-label="Cerrar">×</button></div>
+  <div class="hojaCuerpo" id="hojaCuerpo"></div>
+  <div class="hojaPie" id="hojaPie"></div>
+</section>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+<div class="instalar" id="instalar" hidden></div>
+
+<footer class="pie">
+  <p><b>100030</b> · Mil productos, en tu casa en 30 minutos. Muy buenas marcas, siempre las mismas presentaciones, a muy buenos precios.</p>
+  <p>Hoy entregamos en <span id="pieCiudades">Torreón, Gómez Palacio y Lerdo</span>. Precios en pesos mexicanos con IVA incluido.</p>
+  <p class="chico">Un servicio de CapitalTorreon.</p>
+</footer>
+
+<script src="/app.js?v=1" defer></script>
+<script src="https://login.capitaltorreon.com/login.js" data-prefs="c30_carrito,c30_dirs,c30_fact,c30_listas,c30_pedidos,c30_ajustes" defer></script>
+</body>
+</html>

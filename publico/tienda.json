@@ -1,0 +1,20 @@
+{
+  "nota": "RLR · Lo único que cambia al crecer: las ciudades habilitadas (on: true) y las reglas de envío.",
+  "minutos": 30,
+  "envio": 39,
+  "envioGratisDesde": 599,
+  "ciudades": [
+    { "n": "Torreón", "e": "Coahuila", "on": true },
+    { "n": "Gómez Palacio", "e": "Durango", "on": true },
+    { "n": "Lerdo", "e": "Durango", "on": true },
+    { "n": "Matamoros", "e": "Coahuila", "on": false },
+    { "n": "Saltillo", "e": "Coahuila", "on": false },
+    { "n": "Monterrey", "e": "Nuevo León", "on": false },
+    { "n": "San Pedro Garza García", "e": "Nuevo León", "on": false },
+    { "n": "Chihuahua", "e": "Chihuahua", "on": false },
+    { "n": "Durango", "e": "Durango", "on": false },
+    { "n": "Ciudad de México", "e": "CDMX", "on": false },
+    { "n": "Guadalajara", "e": "Jalisco", "on": false },
+    { "n": "Querétaro", "e": "Querétaro", "on": false }
+  ]
+}
