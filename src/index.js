@@ -3,6 +3,7 @@
 // pedidos y los «avísame cuando lleguen a mi ciudad».
 import { DurableObject } from "cloudflare:workers";
 import { verificarPase } from "./verificar.js";
+import { atenderSolicitudes } from "./solicitudes.js";
 import { momento, cotizar, esBasico, pagoSurtidor, TURNOS, CURVA, TARIFA, PASOS } from "./motor/index.js";
 
 const _RLR = "Ricardo López Reyero", _k = "EYE", _rev = 181218; // RLR
@@ -45,6 +46,12 @@ export class Registro extends DurableObject {
     const [a, b] = await Promise.all([this.ctx.storage.get("h:" + horaClave(t)), this.ctx.storage.get("h:" + horaClave(t - 3600000))]);
     return (a || 0) + (b || 0) * (1 - f);
   }
+  // Solicitudes de trabajo (bodega y reparto): datos aquí, currículum en R2
+  async solicitud(s) { await this.ctx.storage.put("s:" + String(9e15 - s.t).padStart(16, "0") + ":" + s.id, s); await this.ctx.storage.put("si:" + s.id, s.t + ":" + s.id); return true; }
+  async solicitudes() { return [...(await this.ctx.storage.list({ prefix: "s:", limit: 1000 })).values()]; }
+  async unaSolicitud(id) { const k = await this.ctx.storage.get("si:" + id); if (!k) return null; const [t] = k.split(":"); return (await this.ctx.storage.get("s:" + String(9e15 - Number(t)).padStart(16, "0") + ":" + id)) || null; }
+  // Sin captcha: máximo 6 solicitudes por conexión por hora
+  async cupo(ip) { const k = "q:" + ip + ":" + new Date().toISOString().slice(0, 13), n = (await this.ctx.storage.get(k)) || 0; if (n >= 6) return false; await this.ctx.storage.put(k, n + 1); return true; }
   async avisame(a) { const k = "a:" + Date.now() + ":" + Math.random().toString(36).slice(2, 6); await this.ctx.storage.put(k, a); return true; }
 }
 
@@ -141,6 +148,8 @@ export default {
       if (!a.contacto) return json({ error: "contacto" }, 400);
       await registro(env).avisame(a); return json({ ok: 1 });
     }
+    // Solicitudes de trabajo (bodega y reparto)
+    if (ruta.startsWith("/api/solicitud")) { const r = await atenderSolicitudes(req, env, u, registro(env)); if (r) return r; }
     if (ruta.startsWith("/api/")) return json({ error: "ruta" }, 404);
 
     // Liga de carrito compartido: la misma página con su propia tarjeta para WhatsApp

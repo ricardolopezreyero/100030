@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- RLR · 100030 · Solicitudes de trabajo (privado: entra con CapitalTorreon) · Ricardo López Reyero -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solicitudes · 100030</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<link rel="icon" href="/icono-192.png" type="image/png">
+<link rel="stylesheet" href="/trabaja/trabaja.css?v=1">
+<style>
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filtros button{font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--tx);background:#fff;color:var(--tx);cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--tx);color:#fff}
+table.lista{border-collapse:collapse;width:100%;font-size:15px}
+.lista th,.lista td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--borde);vertical-align:top}
+.lista th{font-size:13px;color:var(--te)}
+.lista a{font-weight:600}
+.wa{color:#128c4a}
+@media(max-width:700px){.lista thead{display:none}.lista tr{display:grid;padding:10px 0;border-bottom:1px solid var(--borde)}.lista td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+<header class="cab"><div class="envol"><a class="logo" href="/" aria-label="100030">1000<i>30</i></a><div data-login-ct></div></div></header>
+<main class="envol" style="padding-top:26px;padding-bottom:40px">
+<h1 style="font-size:clamp(28px,4vw,40px)">Solicitudes de trabajo</h1>
+<p id="estado" class="lead">Entra con tu cuenta de CapitalTorreon para ver las solicitudes.</p>
+<div class="filtros" id="filtros" hidden role="group" aria-label="Puesto"><button type="button" data-p="" aria-pressed="true">Todas</button><button type="button" data-p="bodega" aria-pressed="false">Bodega</button><button type="button" data-p="reparto" aria-pressed="false">Reparto</button></div>
+<div id="tabla"></div>
+</main>
+<script>
+"use strict";
+const _RLR = "Ricardo López Reyero", _k = "EYE", _rev = 181218; // RLR
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let todas = [], PUESTOS = {}, filtro = "";
+const pase = () => window.LoginCT?.pase?.() || "";
+async function cargar() {
+  const p = pase(); if (!p) { document.getElementById("estado").textContent = "Entra con tu cuenta de CapitalTorreon para ver las solicitudes."; return; }
+  const r = await fetch("/api/solicitudes", { headers: { authorization: "Bearer " + p } });
+  if (r.status === 403) { document.getElementById("estado").textContent = "Esta cuenta no tiene acceso a las solicitudes."; return; }
+  const j = await r.json(); todas = j.solicitudes || []; PUESTOS = j.puestos || {};
+  document.getElementById("filtros").hidden = false; pintar();
+}
+function pintar() {
+  const ls = todas.filter((s) => !filtro || s.puesto === filtro);
+  document.getElementById("estado").textContent = `${ls.length} solicitud${ls.length === 1 ? "" : "es"}${filtro ? " de " + PUESTOS[filtro] : ""}. Las más nuevas arriba.`;
+  document.getElementById("tabla").innerHTML = ls.length ? `<table class="lista"><thead><tr><th>Fecha</th><th>Nombre</th><th>Puesto</th><th>WhatsApp</th><th>Correo</th><th>Currículum</th></tr></thead><tbody>` + ls.map((s) => {
+    const msg = `Hola ${s.nombre.split(" ")[0]}, te escribo de 100030 por tu solicitud para ${s.puesto === "bodega" ? "la bodega" : "reparto"}. ¿Tienes unos minutos para platicar?`;
+    return `<tr><td>${new Date(s.t).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</td><td><b>${esc(s.nombre)}</b><br><small class="nota">${esc(s.folio)}</small></td><td>${esc(PUESTOS[s.puesto] || s.puesto)}</td><td><a class="wa" href="https://wa.me/52${esc(s.celular)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(s.celular)}</a></td><td><a href="mailto:${esc(s.correo)}">${esc(s.correo)}</a></td><td><a href="#" data-cv="${esc(s.id)}">Abrir</a> <small class="nota">${Math.max(1, Math.round((s.cv?.bytes || 0) / 1024))} KB</small></td></tr>`;
+  }).join("") + `</tbody></table>` : "";
+}
+document.addEventListener("click", async (e) => {
+  const f = e.target.closest("[data-p]"); if (f) { filtro = f.dataset.p; document.querySelectorAll("[data-p]").forEach((b) => b.setAttribute("aria-pressed", String(b === f))); pintar(); return; }
+  const a = e.target.closest("[data-cv]"); if (!a) return; e.preventDefault();
+  const w = window.open("", "_blank"); const r = await fetch("/api/solicitudes/cv/" + a.dataset.cv, { headers: { authorization: "Bearer " + pase() } });
+  if (!r.ok) { w?.close(); alert("No se pudo abrir el currículum."); return; }
+  const u = URL.createObjectURL(await r.blob()); if (w) w.location = u; else location.href = u;
+});
+const enganchar = () => { if (!window.LoginCT) return false; LoginCT.al?.(cargar); cargar(); return true; };
+addEventListener("load", () => { if (!enganchar()) { let n = 0; const t = setInterval(() => { if (enganchar() || ++n > 40) clearInterval(t); }, 250); } });
+</script>
+<script src="https://login.capitaltorreon.com/login.js" defer></script>
+</body>
+</html>

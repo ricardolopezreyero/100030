@@ -6,6 +6,8 @@
 
 **Bodega: plano y necesidades** → [docs/bodega/index.html](docs/bodega/index.html) · [página publicada](https://claude.ai/artifact/WT7DHjZ6UeZkkio7SqjsJV)
 
+**Trabaja con nosotros** → [/trabaja](https://100030.capitaltorreon.com/trabaja/) · [bodega](https://100030.capitaltorreon.com/trabaja/bodega) · [reparto](https://100030.capitaltorreon.com/trabaja/reparto) · solicitudes en [/solicitudes](https://100030.capitaltorreon.com/solicitudes) (entra con CapitalTorreon; solo los correos del secreto `ADMINS`). Datos al Registro, currículum al bucket R2 `super-100030-solicitudes`. Textos y montos: `herramientas/trabaja.py`; tarjetas de WhatsApp: `herramientas/og-trabaja.html`.
+
 **Motor de despacho, precios y pagos** → [docs/motor.md](docs/motor.md) · [simulador](https://claude.ai/artifact/9JLKtXbCxvmbL2WpiLG5z2) · `src/motor/` · `npm run probar`
 
 Un súper de **exactamente 1,000 productos**: los de más rotación en casa, de muy buenas marcas, siempre en las mismas presentaciones y a muy buenos precios. Entras, dictas lo que necesitas y llega en 30 minutos.
