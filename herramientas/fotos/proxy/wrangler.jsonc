@@ -1,0 +1,8 @@
+{
+  "name": "motor-fotos-100030",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "account_id": "93695b987a7460c681c06ca4df901ef4",
+  "workers_dev": true,
+  "secrets_store_secrets": [{ "binding": "DEEPSEEK_API_KEY", "store_id": "308dac6355cb4d7a8bef6cc8ef7ee035", "secret_name": "DEEPSEEK_API_KEY" }]
+}

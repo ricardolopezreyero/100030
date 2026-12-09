@@ -5,6 +5,8 @@ import { DurableObject } from "cloudflare:workers";
 import { verificarPase } from "./verificar.js";
 import { atenderSolicitudes } from "./solicitudes.js";
 import { leerListaFoto } from "./listafoto.js";
+import { atenderReferidos, atribuirPedido } from "./referidos.js";
+export { Referidos } from "./referidos.js";
 import { momento, cotizar, esBasico, pagoSurtidor, TURNOS, CURVA, TARIFA, PASOS } from "./motor/index.js";
 
 const _RLR = "Ricardo López Reyero", _k = "EYE", _rev = 181218; // RLR
@@ -141,6 +143,9 @@ export default {
         p.motor = { nivel: c.nivel, presion: c.presion, bono: c.bono, cuotaAhora: c.envio, cuotaVista: vio, cobrado: p.env, respetada: vio === null || vio === p.env,
           surtidor: pagoSurtidor({ articulos: p.items.reduce((s, x) => s + (cat.get(Number(x[0]))?.[2] === "kg" ? 1 : Math.ceil(Number(x[1]) || 0)), 0), bono: c.bono }) };
       } catch {}
+      // Referidos: si llegó por la liga de alguien, el pedido cuenta para esa persona (ver src/referidos.js)
+      const ref = await atribuirPedido(env, u, d, p, quien, (await tienda(env, u)).referidos?.vigenciaDias);
+      if (ref?.ok) p.ref = { codigo: ref.codigo, primero: ref.primero };
       await registro(env).pedido(p);
       return json({ ok: 1, folio: p.folio, motor: p.motor ? { nivel: p.motor.nivel, cobrado: p.motor.cobrado, respetada: p.motor.respetada, surtidor: p.motor.surtidor.total } : null, surtido: (p.surtido || []).map((x) => [x.zona, x.ubicacion, x.n, x.q]) });
     }
@@ -153,6 +158,8 @@ export default {
     // Solicitudes de trabajo (bodega y reparto)
     if (ruta === "/api/lista-foto") return leerListaFoto(req, env, await catalogo(env, u), registro(env));
     if (ruta.startsWith("/api/solicitud")) { const r = await atenderSolicitudes(req, env, u, registro(env)); if (r) return r; }
+    // Referidos: código de cada persona, visitas por liga y panel de la casa
+    if (ruta.startsWith("/api/ref")) { const r = await atenderReferidos(req, env, u); if (r) return r; }
     if (ruta.startsWith("/api/")) return json({ error: "ruta" }, 404);
 
     // Liga de carrito compartido: la misma página con su propia tarjeta para WhatsApp
@@ -163,6 +170,31 @@ export default {
         .on('meta[property="og:title"]', { element: (e) => e.setAttribute("content", titulo) })
         .on('meta[property="og:description"]', { element: (e) => e.setAttribute("content", desc) })
         .on('meta[property="og:url"]', { element: (e) => e.setAttribute("content", u.origin + ruta) })
+        .on("title", { element: (e) => e.setInnerContent(titulo) })
+        .transform(r);
+    }
+    // Liga de un producto: /p/123-platano-tabasco?r=CODIGO → la tienda abre su ficha; WhatsApp ve su foto, nombre y precio
+    const mp = ruta.match(/^\/p\/(\d{1,4})(?:-[a-z0-9-]*)?\/?$/);
+    if (mp) {
+      const x = (await catalogo(env, u)).get(Number(mp[1]));
+      const r = await env.ASSETS.fetch(new Request(new URL("/", u), req));
+      if (!x) return r;
+      const precio = "$" + x[4].toLocaleString("es-MX", { minimumFractionDigits: x[4] % 1 ? 2 : 0 }) + (x[5] & 8 ? " el kilo" : "");
+      const titulo = `${x[1]} · ${precio} · 100030`, desc = `${x[5] & 8 ? "Por kilo" : x[2]}. En tu casa en 30 minutos: mil productos de muy buenas marcas, a muy buenos precios.`;
+      const foto = (await env.ASSETS.fetch(new Request(new URL(`/fotos/${x[0]}.jpg`, u), { method: "HEAD" }))).ok ? `${u.origin}/fotos/${x[0]}.jpg` : `${u.origin}/og.jpg?v=1`;
+      const cuadrada = foto.includes("/fotos/");
+      return new HTMLRewriter()
+        .on('meta[property="og:title"]', { element: (e) => e.setAttribute("content", titulo) })
+        .on('meta[property="og:description"]', { element: (e) => e.setAttribute("content", desc) })
+        .on('meta[name="description"]', { element: (e) => e.setAttribute("content", desc) })
+        .on('meta[property="og:url"]', { element: (e) => e.setAttribute("content", u.origin + ruta) })
+        .on('meta[property="og:image"]', { element: (e) => e.setAttribute("content", foto) })
+        .on('meta[property="og:image:secure_url"]', { element: (e) => e.setAttribute("content", foto) })
+        .on('meta[property="og:image:alt"]', { element: (e) => e.setAttribute("content", x[1]) })
+        .on('meta[property="og:image:width"]', { element: (e) => e.setAttribute("content", cuadrada ? "1000" : "1200") })
+        .on('meta[property="og:image:height"]', { element: (e) => e.setAttribute("content", cuadrada ? "1000" : "630") })
+        .on('meta[name="twitter:image"]', { element: (e) => e.setAttribute("content", foto) })
+        .on('meta[name="twitter:title"]', { element: (e) => e.setAttribute("content", titulo) })
         .on("title", { element: (e) => e.setInnerContent(titulo) })
         .transform(r);
     }

@@ -39,6 +39,7 @@ const guardar = {
 const recargarEstado = () => {
   carrito = LS.get("c30_carrito", {}); dirs = LS.get("c30_dirs", { lista: [], sel: null }); fact = LS.get("c30_fact", { lista: [], sel: null, quiere: false });
   listas = LS.get("c30_listas", []); pedidos = LS.get("c30_pedidos", []); ajustes = LS.get("c30_ajustes", { tam: 1 });
+  miRef = LS.get("c30_ref", null);
 };
 
 // ───────────────────────── RLR · catálogo
@@ -193,8 +194,9 @@ function controlHTML(p, claro) {
 function tarjeta(p) {
   const q = qDe(p.id);
   return `<article class="art${q ? " en" : ""}" data-art="${p.id}">
-<div class="fotoArt" data-foto="/fotos/${p.id}.jpg" title="Foto del artículo (1000 × 1000)"><span><span class="emo">${icDe(p)}</span>Foto del artículo<span class="px">1000 × 1000</span></span></div>
-<h3>${esc(p.n)}</h3><div class="pres">${esc(esKg(p) ? "por kilo" : p.pr)}${p.marca ? " · " + esc(p.marca) : ""}</div>
+<button class="compartirArt" data-a="compartir" data-id="${p.id}" aria-label="Compartir ${esc(p.n)}" title="Compartir">${ICO_COMPARTIR}</button>
+<div class="fotoArt" data-a="ficha" data-id="${p.id}"><img src="/fotos/m/${p.id}.webp" alt="" loading="lazy" decoding="async" width="360" height="360" onload="this.parentNode.classList.add('con')" onerror="this.remove()"><span><span class="emo">${icDe(p)}</span>Foto del artículo<span class="px">1000 × 1000</span></span></div>
+<h3><button class="nomArt" data-a="ficha" data-id="${p.id}">${esc(p.n)}</button></h3><div class="pres">${esc(esKg(p) ? "por kilo" : p.pr)}${p.marca ? " · " + esc(p.marca) : ""}</div>
 <div class="fila"><span class="precio">${MXN(p.precio)}${esKg(p) ? "<small>/kg</small>" : ""}</span><span class="ctl" data-ctl="${p.id}">${controlHTML(p)}</span></div></article>`;
 }
 function pintarControles(id) {
@@ -391,7 +393,7 @@ function carritoHTML(enHoja) {
   if (!ls.length) {
     h += `<p class="vacio">Tu carrito está vacío. Dicta tu lista, toca una lista inteligente o agrega con el botón naranja.</p>`;
   } else {
-    h += ls.map(({ p, q }) => `<div class="renglon"><span class="mini" aria-hidden="true">${icDe(p)}</span><div><b>${esc(p.n)}</b><small>${esc(esKg(p) ? MXN(p.precio) + "/kg" : p.pr + " · " + MXN(p.precio))}</small>${sala && salaPor[p.id] ? `<div class="por">Lo puso ${esc(salaPor[p.id])}</div>` : ""}</div>
+    h += ls.map(({ p, q }) => `<div class="renglon"><span class="mini" aria-hidden="true"><img src="/fotos/m/${p.id}.webp" alt="" loading="lazy" onerror="this.remove()">${icDe(p)}</span><div><b>${esc(p.n)}</b><small>${esc(esKg(p) ? MXN(p.precio) + "/kg" : p.pr + " · " + MXN(p.precio))}</small>${sala && salaPor[p.id] ? `<div class="por">Lo puso ${esc(salaPor[p.id])}</div>` : ""}</div>
 <div class="der"><span class="monto">${MXN(p.precio * q)}</span><span data-ctl="${p.id}">${controlHTML(p, true)}</span></div></div>`).join("");
     h += sub >= TIENDA.envioGratisDesde ? `<div class="envioBarra listo">🎉 Tu envío es gratis</div>`
       : `<div class="envioBarra">Te faltan <b>${MXN(falta)}</b> para el envío gratis<div class="pista"><i style="width:${Math.min(100, (sub / TIENDA.envioGratisDesde) * 100)}%"></i></div></div>`;
@@ -427,7 +429,8 @@ function abrirHoja(id, titulo, cuerpo, ancha) {
   $("#hoja").classList.toggle("ancha", !!ancha); $("#hoja").hidden = false; $("#velo").hidden = false; $("#hojaCuerpo").scrollTop = 0;
   document.body.style.overflow = "hidden"; setTimeout(() => $("#hojaCerrar").focus(), 30);
 }
-function cerrarHoja() { hojaAbierta = null; $("#hoja").hidden = true; $("#velo").hidden = true; document.body.style.overflow = ""; clearInterval(relojSeguir); focoAntes?.focus?.(); }
+const TITULO_TIENDA = "100030 · Mil productos, en tu casa en 30 minutos";
+function cerrarHoja() { if (location.pathname.startsWith("/p/")) { history.replaceState(null, "", "/" + location.hash); document.title = TITULO_TIENDA; } hojaAbierta = null; $("#hoja").hidden = true; $("#velo").hidden = true; document.body.style.overflow = ""; clearInterval(relojSeguir); focoAntes?.focus?.(); }
 let avisoT = 0;
 function avisar(txt, boton, fn) {
   const a = $("#aviso"); a.innerHTML = `<span>${esc(txt)}</span>${boton ? `<button type="button">${esc(boton)}</button>` : ""}`; a.hidden = false;
@@ -612,7 +615,7 @@ async function crearPedido() {
   const folio = "C30-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
   const pedido = { folio, t: ahora(), items: lineas().map(({ p, q }) => [p.id, q, p.precio]), sub, env, tot: sub + env, dir: d, cuando: pago.cuando, notas: pago.notas, fac: f ? { rfc: f.rfc, razon: f.razon, reg: f.reg, uso: f.uso, cp: f.cp, correo: f.correo } : null, pago: "demo", cot: COT ? { envio: env, nivel: COT.nivel, t: COT.t, vence: COT.vence } : null };
   pedidos.unshift(pedido); guardar.pedidos();
-  try { await fetch("/api/pedido", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pedido, pase: window.LoginCT?.pase?.() || "" }) }); } catch {}
+  try { await fetch("/api/pedido", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pedido, ref: refDelPedido(), pase: window.LoginCT?.pase?.() || "" }) }); } catch {}
   carrito = {}; guardar.carrito();
   if (sala) { salaPagueYo = true; try { await fetch("/api/sala/" + sala.codigo, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pagado: folio, quien: sala.quien }) }); } catch {} salaSalir(true); salaPagueYo = false; }
   pintarTodosControles(); pintarCarrito(); pintarListas(); pintarBienvenida();
@@ -646,13 +649,15 @@ function abrirCuenta(p) {
 }
 function pintarCuenta() {
   const q = window.LoginCT?.quien?.();
-  const tabs = [["pedidos", "Pedidos"], ["listas", "Mis listas"], ["dirs", "Direcciones"], ["fact", "Facturación"], ["app", "Ajustes"]];
+  const tabs = [["pedidos", "Pedidos"], ["listas", "Mis listas"], ["invita", "Invita"], ["dirs", "Direcciones"], ["fact", "Facturación"], ["app", "Ajustes"]];
   let h = `<div class="pestanas">${tabs.map(([k, n]) => `<button data-a="tab" data-tab="${k}" class="${k === pestana ? "activo" : ""}">${n}</button>`).join("")}</div>`;
   if (!q) h += `<div class="invita">Estás sin cuenta: todo se guarda en este equipo. <button class="liga" data-a="entrar">Entra con Google</button> y te sigue a cualquier lado.</div>`;
   if (pestana === "pedidos") {
     h += pedidos.length ? pedidos.map((o) => `<div class="pedido"><div class="cabP"><b>${esc(o.folio)}</b><b>${MXN(o.tot)}</b></div><small>${new Date(o.t).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })} · ${o.items.length} productos · ${esc(o.dir?.alias || "")}</small><div class="acciones" style="flex-direction:row;flex-wrap:wrap"><button class="btnB chico" data-a="repetir" data-folio="${esc(o.folio)}">Volver a pedir</button><button class="btnB borde chico" data-a="seguir" data-folio="${esc(o.folio)}">Ver seguimiento</button></div></div>`).join("") : `<p class="vacio">Aún no tienes pedidos. Cuando pidas, aquí podrás repetirlos con un toque.</p>`;
   } else if (pestana === "listas") {
     h += listas.length ? listas.map((l) => `<div class="pedido"><div class="cabP"><b>📝 ${esc(l.n)}</b><b>${MXN(totalDe(Object.entries(l.items)))}</b></div><small>${Object.keys(l.items).length} productos</small><div class="acciones" style="flex-direction:row"><button class="btnB chico" data-a="lista" data-lista="${esc(l.id)}">Abrir</button></div></div>`).join("") : `<p class="vacio">Arma tu carrito y toca «Guardar como lista», o dicta una lista y guárdala. Tus listas aparecen arriba en «Listas inteligentes».</p>`;
+  } else if (pestana === "invita") {
+    h += invitaHTML();
   } else if (pestana === "dirs") {
     h += dirs.lista.map((d) => `<div class="pedido"><div class="cabP"><b>${esc(d.alias)}${d.id === dirs.sel ? " · la de siempre" : ""}</b><span><button class="liga" data-a="dirEditar" data-id="${esc(d.id)}">Editar</button> · <button class="liga" data-a="dirBorrar" data-id="${esc(d.id)}">Borrar</button></span></div><small>${esc(d.calle)}${d.int ? " int. " + esc(d.int) : ""}, ${esc(d.col)}, ${esc(d.ciudad)} · CP ${esc(d.cp)} · recibe ${esc(d.recibe)} · ${esc(d.tel)}</small></div>`).join("") + `<button class="btnB borde chico" data-a="destino">＋ Agregar dirección</button>`;
   } else if (pestana === "fact") {
@@ -664,6 +669,7 @@ function pintarCuenta() {
 <div class="bloque"><h3>Tus datos</h3><p class="vacio">Tus direcciones, listas, datos de factura y pedidos se guardan en este equipo${q ? " y en tu cuenta de CapitalTorreon" : ""}. Nunca guardamos datos de tarjeta.</p></div>`;
   }
   $("#hojaCuerpo").innerHTML = h; $("#hojaPie").innerHTML = "";
+  if (pestana === "invita") pintarInvita();
 }
 const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 
@@ -710,6 +716,92 @@ async function salaUnirse(codigo) {
 const TAMS = [0.9, 1, 1.12, 1.27, 1.45];
 function ponerTam(d) { let i = TAMS.indexOf(ajustes.tam || 1); if (i < 0) i = 1; i = Math.max(0, Math.min(TAMS.length - 1, i + d)); ajustes.tam = TAMS[i]; guardar.ajustes(); aplicarTam(); }
 const aplicarTam = () => document.documentElement.style.setProperty("--tam", ajustes.tam || 1);
+
+// ───────────────────────── RLR · compartir productos y referidos
+// Cada persona tiene un código (viaja con su cuenta). Toda liga que comparte lo lleva: /p/123-platano-tabasco?r=K7QM3X.
+// Quien llega por ahí queda ligado a ese código (primer toque, vigenciaDias de tienda.json) y su pedido cuenta para quien
+// lo invitó. El servidor (src/referidos.js) guarda quién refirió a quién; panel de la casa en /referidos.
+const ICO_COMPARTIR = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`;
+let miRef = LS.get("c30_ref", null);                 // { codigo, llave, conCuenta } · viaja con la cuenta
+let vino = LS.get("c30_vino", null);                 // { codigo, t, p } · quién me trajo (primer toque)
+const VID = LS.get("c30_vid", null) || (() => { const v = (uid() + uid()).replace(/[^a-z0-9]/g, "").slice(0, 12); LS.set("c30_vid", v); return v; })();
+const CODIGO_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+const diasRef = () => TIENDA.referidos?.vigenciaDias || 30;
+const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const ligaProducto = (p, cod) => `${location.origin}/p/${p.id}-${slug(p.n)}${cod ? "?r=" + cod : ""}`;
+const ligaTienda = (cod) => `${location.origin}/${cod ? "?r=" + cod : ""}`;
+async function asegurarCodigo() {
+  const pase = window.LoginCT?.pase?.() || "", nombre = window.LoginCT?.quien?.()?.name || "";
+  if (miRef?.codigo && (miRef.conCuenta || !pase)) return miRef.codigo;
+  try {
+    const r = await (await fetch("/api/ref/codigo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codigo: miRef?.codigo, llave: miRef?.llave, nombre, pase }) })).json();
+    if (CODIGO_RE.test(r.codigo || "")) { miRef = { codigo: r.codigo, llave: r.llave, conCuenta: !!pase }; LS.set("c30_ref", miRef); }
+  } catch {}
+  return miRef?.codigo || "";
+}
+function refDelPedido() {
+  const r = { vid: VID };
+  if (vino && vino.codigo !== miRef?.codigo && ahora() - vino.t < diasRef() * 864e5) r.codigo = vino.codigo;
+  return r;
+}
+// Llegó por una liga: ?r=CODIGO lo liga a quien invitó; /p/ID abre la ficha del producto
+function llegada() {
+  const qs = new URLSearchParams(location.search), r = (qs.get("r") || "").toUpperCase();
+  const mp = location.pathname.match(/^\/p\/(\d{1,4})/), pid = mp ? +mp[1] : 0;
+  if (CODIGO_RE.test(r) && r !== miRef?.codigo) {
+    if (!vino || ahora() - vino.t > diasRef() * 864e5) { vino = { codigo: r, t: ahora(), p: pid }; LS.set("c30_vino", vino); }
+    fetch("/api/ref/visita", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codigo: r, vid: VID, producto: pid, pase: window.LoginCT?.pase?.() || "" }) })
+      .then((x) => x.json()).then((j) => { if (j.quien && vino?.codigo === r) avisar(`${j.quien} te invitó a 100030 · llega en ${TIENDA.minutos} min`); }).catch(() => {});
+  }
+  if (qs.has("r")) { qs.delete("r"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); }
+  if (pid && PORID.get(pid)) abrirFicha(pid);
+}
+function abrirFicha(id) {
+  const p = PORID.get(+id); if (!p) return;
+  abrirHoja("ficha", `${icDe(p)} ${PAS[p.pas]?.n || "Producto"}`, `<div class="fichaP">
+<div class="fotoArt grande"><img src="/fotos/${p.id}.jpg" alt="${esc(p.n)}" width="1000" height="1000" decoding="async" onload="this.parentNode.classList.add('con')" onerror="this.remove()"><span><span class="emo">${icDe(p)}</span>Foto del artículo<span class="px">1000 × 1000</span></span></div>
+<div class="fichaTxt"><h2>${esc(p.n)}</h2><div class="pres">${esc(esKg(p) ? "Por kilo · lo pesamos al surtir" : p.pr)}${p.marca ? " · " + esc(p.marca) : ""}</div>
+<div class="precioG">${MXN(p.precio)}${esKg(p) ? "<small>/kg</small>" : ""}</div><span class="ctl" data-ctl="${p.id}">${controlHTML(p)}</span>
+<p class="vacio">Llega a tu casa en ${TIENDA.minutos} minutos.${p.b & 1 ? " De lo que nunca debe faltar." : ""}</p></div></div>`);
+  $("#hojaPie").innerHTML = `<button class="btnB borde" data-a="compartir" data-id="${p.id}">${ICO_COMPARTIR} Compartir</button><button class="btnB" data-a="cerrar">Seguir comprando</button>`;
+  history.replaceState(null, "", `/p/${p.id}-${slug(p.n)}${location.hash}`); document.title = `${p.n} · 100030`;
+}
+function hojaCompartir(titulo, texto, url, explica) {
+  abrirHoja("compartir", titulo, `<p>${explica}</p>
+<div class="campo"><label for="ligaSala">Tu liga</label><input id="ligaSala" readonly value="${esc(url)}"></div>
+<div class="acciones"><a class="btnB" href="https://wa.me/?text=${encodeURIComponent(texto + " " + url)}" target="_blank" rel="noopener">Mandar por WhatsApp</a><button class="btnB borde" data-a="copiarLiga">Copiar liga</button>${navigator.share ? `<button class="btnB borde" data-a="compartirLiga" data-t="${esc(titulo)}">Compartir…</button>` : ""}</div>`);
+}
+async function compartirProducto(id) {
+  const p = PORID.get(+id); if (!p) return;
+  const cod = await asegurarCodigo(), url = ligaProducto(p, cod);
+  const texto = `${p.n}${esKg(p) ? "" : " " + p.pr}, ${MXN(p.precio)}${esKg(p) ? " el kilo" : ""} en 100030: llega a tu casa en ${TIENDA.minutos} minutos.`;
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: p.n + " · 100030", text: texto, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  hojaCompartir("Compartir " + p.n, texto, url, cod ? `La liga abre este producto y lleva tu código <b>${esc(cod)}</b>: así sabemos que tú invitaste a quien llegue por ahí.` : "La liga abre este producto directo.");
+}
+async function compartirTienda() {
+  const cod = await asegurarCodigo(), url = ligaTienda(cod);
+  hojaCompartir("Invitar a 100030", `Pido el súper en 100030: mil productos, en tu casa en ${TIENDA.minutos} minutos.`, url, `Tu liga lleva tu código <b>${esc(cod)}</b>. Quien llegue por ahí queda ligado a ti ${diasRef()} días y sus pedidos cuentan para ti.`);
+}
+function invitaHTML() {
+  const cod = miRef?.codigo || "", pr = TIENDA.referidos?.premios;
+  return `<div class="bloque"><h3>Tu código de invitación</h3><div class="codigoRef">${esc(cod || "······")}</div>
+<p class="vacio">Comparte cualquier producto con el botón ${ICO_COMPARTIR} de su ficha, o tu liga de 100030. Todas llevan tu código: quien llegue por ahí queda ligado a ti ${diasRef()} días y sus pedidos cuentan para ti.</p>
+<div class="acciones" style="flex-direction:row;flex-wrap:wrap"><button class="btnB chico" data-a="invitaTienda">Invitar a 100030</button></div></div>
+${pr?.activo ? `<div class="bloque"><h3>Premios</h3><p class="vacio">Quien invitas: ${esc(pr.invitado)}.<br>Tú: ${esc(pr.quienInvita)}.</p></div>` : ""}
+<div class="bloque" id="refNumeros"><h3>Lo que llevas</h3><p class="vacio">${cod ? "Cargando…" : "Tu código se crea la primera vez que compartes."}</p></div>`;
+}
+async function pintarInvita() {
+  const antes = miRef?.codigo; const cod = await asegurarCodigo();
+  if (hojaAbierta !== "cuenta" || pestana !== "invita") return;
+  if (cod !== antes) { pintarCuenta(); return; }
+  if (!cod) return;
+  try {
+    const r = await (await fetch("/api/ref/mio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codigo: cod, llave: miRef.llave }) })).json();
+    if (r.error || !$("#refNumeros")) return;
+    const g = (r.gente || []).slice(0, 30).map((x) => `<li><b>${esc(x.quien)}</b> · llegó el ${new Date(x.t).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}${x.pedidos ? ` · <span class="ok">${x.pedidos} ${x.pedidos === 1 ? "pedido" : "pedidos"}</span>` : ""}</li>`).join("");
+    $("#refNumeros").innerHTML = `<h3>Lo que llevas</h3><div class="refNums"><div><b>${r.personas}</b><small>personas llegaron por ti</small></div><div><b>${r.pedidos}</b><small>pedidos</small></div><div><b>${MXN(r.ventas)}</b><small>en compras</small></div></div>${g ? `<ul class="refGente">${g}</ul>` : `<p class="vacio">Aún nadie llega por tu liga. Comparte un producto que te guste.</p>`}`;
+  } catch {}
+}
 
 // ───────────────────────── RLR · clics (uno solo para toda la página)
 document.addEventListener("click", async (e) => {
@@ -769,9 +861,12 @@ document.addEventListener("click", async (e) => {
     case "aMas": ponerTam(1); break;
     case "instalar": instalarEvt?.prompt(); break;
     case "invitar": invitar(); break;
+    case "ficha": abrirFicha(id); break;
+    case "compartir": compartirProducto(id); break;
+    case "invitaTienda": compartirTienda(); break;
     case "salirSala": salaSalir(); break;
     case "copiarLiga": try { await navigator.clipboard.writeText($("#ligaSala").value); avisar("Liga copiada"); } catch { $("#ligaSala").select(); } break;
-    case "compartirLiga": try { await navigator.share({ title: "Mi carrito de 100030", url: $("#ligaSala").value }); } catch {} break;
+    case "compartirLiga": try { await navigator.share({ title: b.dataset.t || "Mi carrito de 100030", url: $("#ligaSala").value }); } catch {} break;
     case "unirme": { const cod = b.dataset.codigo, quien = ($("#tuNombre").value || "").trim() || "Invitado"; try { const r = await (await fetch("/api/sala/" + cod, { cache: "no-store" })).json(); if (r.error) throw 0; const mio = { ...carrito }; sala = { codigo: cod, quien }; LS.set("c30_sala", sala); salaV = 0; salaAplicar(r); for (const [pid, q] of Object.entries(mio)) if (!r.items?.[pid]) { carrito[pid] = q; salaEnviar(pid, q); } guardar.carrito(); pintarTodosControles(); pintarCarrito(); salaSondeo(); history.replaceState(null, "", "/"); cerrarHoja(); avisar("Ya estás en el carrito compartido", "Ver", abrirCarrito); } catch { avisar("Ese carrito ya no existe o el código está mal."); } break; }
   }
 });
@@ -793,7 +888,7 @@ let instalarEvt = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalarEvt = e; });
 async function arrancar() {
   aplicarTam();
-  const [cat, tienda] = await Promise.all([fetch("/catalogo.json?v=1").then((r) => r.json()), fetch("/tienda.json?v=2").then((r) => r.json()).catch(() => TIENDA)]);
+  const [cat, tienda] = await Promise.all([fetch("/catalogo.json?v=1").then((r) => r.json()), fetch("/tienda.json?v=3").then((r) => r.json()).catch(() => TIENDA)]);
   TIENDA = { ...TIENDA, ...tienda }; $("#minLema").textContent = TIENDA.minutos;
   cargarCatalogo(cat);
   pintarChips(); pintarSecciones(); pintarListas(); pintarDestino(); pintarBienvenida(); pintarCarrito();
@@ -814,6 +909,7 @@ async function arrancar() {
     return true;
   };
   if (!enganchar()) { let n = 0; const t = setInterval(() => { if (enganchar() || ++n > 40) clearInterval(t); }, 250); }
+  llegada();
   // Liga de carrito compartido: /c/CODIGO
   const m = location.pathname.match(/^\/c\/([A-Z0-9]{4,8})$/i);
   if (m) salaUnirse(m[1].toUpperCase()); else if (sala) salaSondeo();

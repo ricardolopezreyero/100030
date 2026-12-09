@@ -22,5 +22,10 @@
     { "n": "Ciudad de México", "e": "CDMX", "on": false },
     { "n": "Guadalajara", "e": "Jalisco", "on": false },
     { "n": "Querétaro", "e": "Querétaro", "on": false }
-  ]
+  ],
+  "referidos": {
+    "nota": "RLR · Cada persona comparte ligas con su código (?r=XXXXXX). Quien llega por ahí queda ligado a ese código durante vigenciaDias (primer toque) y sus pedidos cuentan para quien invitó. Premios: ver docs/referidos.md; se encienden con activo: true cuando el cobro sea real.",
+    "vigenciaDias": 30,
+    "premios": { "activo": false, "invitado": "Envío gratis en tu primer pedido", "quienInvita": "$50 de saldo por cada persona que haga su primer pedido" }
+  }
 }

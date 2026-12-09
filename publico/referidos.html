@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- RLR · 100030 · Referidos: quién refirió a quién (privado: entra con CapitalTorreon) · Ricardo López Reyero -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referidos · 100030</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<link rel="icon" href="/icono-192.png" type="image/png">
+<link rel="stylesheet" href="/trabaja/trabaja.css?v=1">
+<style>
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.cifras div{border:1px solid var(--borde);border-radius:14px;padding:14px}
+.cifras b{display:block;font-size:26px}
+.cifras small{color:var(--te)}
+h2{font-size:22px;margin:28px 0 8px}
+table.lista{border-collapse:collapse;width:100%;font-size:15px}
+.lista th,.lista td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--borde);vertical-align:top}
+.lista th{font-size:13px;color:var(--te)}
+.cod{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.08em}
+.nota{color:var(--te);font-size:13px}
+@media(max-width:700px){.lista thead{display:none}.lista tr{display:grid;padding:10px 0;border-bottom:1px solid var(--borde)}.lista td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+<header class="cab"><div class="envol"><a class="logo" href="/" aria-label="100030">1000<i>30</i></a><div data-login-ct></div></div></header>
+<main class="envol" style="padding-top:26px;padding-bottom:40px">
+<h1 style="font-size:clamp(28px,4vw,40px)">Referidos</h1>
+<p id="estado" class="lead">Entra con tu cuenta de CapitalTorreon para ver quién refirió a quién.</p>
+<div id="todo"></div>
+</main>
+<script>
+"use strict";
+const _RLR = "Ricardo López Reyero", _k = "EYE", _rev = 181218; // RLR
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const MXN = (n) => "$" + (Math.round(n * 100) / 100).toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fecha = (t) => new Date(t).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+const pase = () => window.LoginCT?.pase?.() || "";
+let CAT = new Map();
+const persona = (c) => c ? `<b>${esc(c.name || c.email || "Con cuenta")}</b>${c.email ? `<br><small class="nota">${esc(c.email)}</small>` : ""}` : `<span class="nota">Sin cuenta</span>`;
+async function cargar() {
+  const p = pase(); const est = document.getElementById("estado");
+  if (!p) { est.textContent = "Entra con tu cuenta de CapitalTorreon para ver quién refirió a quién."; return; }
+  const r = await fetch("/api/ref/todo", { headers: { authorization: "Bearer " + p } });
+  if (r.status === 403) { est.textContent = "Esta cuenta no tiene acceso a los referidos."; return; }
+  if (!CAT.size) { try { const j = await (await fetch("/catalogo.json?v=1")).json(); CAT = new Map(j.p.map((x) => [x[0], x[1]])); } catch {} }
+  const d = await r.json(), cs = d.codigos || [], vs = d.visitas || [], os = d.pedidos || [];
+  const porCod = new Map(cs.map((c) => [c.codigo, c]));
+  const quienInvita = (cod) => { const c = porCod.get(cod); return `<span class="cod">${esc(cod)}</span> · ${c ? esc(c.cuenta?.name || c.nombre || "Sin nombre") : "?"}`; };
+  const tot = { personas: cs.reduce((s, c) => s + c.personas, 0), pedidos: cs.reduce((s, c) => s + c.pedidos, 0), ventas: cs.reduce((s, c) => s + c.ventas, 0) };
+  est.textContent = `${cs.length} códigos · ${tot.personas} personas llegaron por una liga · ${tot.pedidos} pedidos referidos.`;
+  document.getElementById("todo").innerHTML = `<div class="cifras"><div><b>${cs.filter((c) => c.personas).length}</b><small>personas que ya trajeron a alguien</small></div><div><b>${tot.personas}</b><small>personas referidas</small></div><div><b>${tot.pedidos}</b><small>pedidos referidos</small></div><div><b>${MXN(tot.ventas)}</b><small>en compras referidas</small></div></div>
+<h2>Quién invita</h2>${cs.length ? `<table class="lista"><thead><tr><th>Código</th><th>Persona</th><th>Desde</th><th>Visitas</th><th>Personas</th><th>Pedidos</th><th>Compras</th></tr></thead><tbody>${cs.map((c) => `<tr><td class="cod">${esc(c.codigo)}</td><td>${c.cuenta ? persona(c.cuenta) : esc(c.nombre || "Sin cuenta")}</td><td>${fecha(c.t)}</td><td>${c.visitas}</td><td>${c.personas}</td><td>${c.pedidos}</td><td>${MXN(c.ventas)}</td></tr>`).join("")}</tbody></table>` : `<p class="nota">Aún nadie ha compartido.</p>`}
+<h2>Quién refirió a quién</h2>${vs.length ? `<table class="lista"><thead><tr><th>Invitó</th><th>Llegó</th><th>Cuándo</th><th>Productos que vio</th><th>Pedidos</th><th>Compras</th></tr></thead><tbody>${vs.map((v) => `<tr><td>${quienInvita(v.codigo)}</td><td>${v.cuenta ? persona(v.cuenta) : `<span class="nota">Visitante ${esc(v.vid)}</span>`}</td><td>${fecha(v.t)}${v.n > 1 ? `<br><small class="nota">${v.n} visitas · última ${fecha(v.ult)}</small>` : ""}</td><td>${(v.productos || []).filter(Boolean).map((id) => esc(CAT.get(id) || "#" + id)).join(", ") || '<span class="nota">La tienda</span>'}</td><td>${v.pedidos}</td><td>${MXN(v.ventas)}</td></tr>`).join("")}</tbody></table>` : `<p class="nota">Aún nadie llega por una liga.</p>`}
+<h2>Pedidos referidos</h2>${os.length ? `<table class="lista"><thead><tr><th>Folio</th><th>Cuándo</th><th>Invitó</th><th>Compró</th><th>Total</th><th></th></tr></thead><tbody>${os.map((o) => `<tr><td class="cod">${esc(o.folio)}</td><td>${fecha(o.t)}</td><td>${quienInvita(o.codigo)}</td><td>${o.cuenta ? persona(o.cuenta) : `<span class="nota">Visitante ${esc(o.vid)}</span>`}</td><td>${MXN(o.tot)}</td><td>${o.primero ? "Primer pedido" : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="nota">Aún no hay pedidos referidos.</p>`}`;
+}
+const enganchar = () => { if (!window.LoginCT) return false; LoginCT.al?.(cargar); cargar(); return true; };
+addEventListener("load", () => { if (!enganchar()) { let n = 0; const t = setInterval(() => { if (enganchar() || ++n > 40) clearInterval(t); }, 250); } });
+</script>
+<script src="https://login.capitaltorreon.com/login.js" defer></script>
+</body>
+</html>
