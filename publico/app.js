@@ -69,7 +69,7 @@ const sinonimos = (s) => { let t = " " + norm(s) + " "; for (const [r, x] of SIN
 
 function cargarCatalogo(j) {
   PAS = j.pasillos;
-  CAT = j.p.map(([id, n, pr, pas, precio, b, marca]) => ({ id, n, pr, pas, precio, b, marca, k: claves(n + " " + (b & 8 ? "" : pr) + " " + (marca || "")), kn: norm(n) }));
+  CAT = j.p.map(([id, n, pr, pas, precio, b, marca, zona, ubic, cont, medidas, peso]) => ({ id, n, pr, pas, precio, b, marca, zona, ubic, cont, medidas, peso, k: claves(n + " " + (b & 8 ? "" : pr) + " " + (marca || "")), kn: norm(n) }));
   CAT.forEach((p) => PORID.set(p.id, p));
   // Peso de cada palabra: las raras valen más (así «deslactosada» pesa más que «leche»)
   const df = new Map(); CAT.forEach((p) => new Set(p.k).forEach((w) => df.set(w, (df.get(w) || 0) + 1)));

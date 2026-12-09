@@ -37,6 +37,16 @@ export class Registro extends DurableObject {
   async avisame(a) { const k = "a:" + Date.now() + ":" + Math.random().toString(36).slice(2, 6); await this.ctx.storage.put(k, a); return true; }
 }
 
+// RLR · Lista de surtido: el orden en que se recorre la bodega una sola vez (ver docs/bodega). Por zona y, dentro de
+// cada zona, por ubicación fija («3-E-07-2», «R-08-3») cuando ya exista; si no, por pasillo y producto.
+const ORDEN_ZONA = ["bultos", "limpieza", "seco", "farmacia", "alcohol", "frutas y verduras", "frio", "congelado"];
+let CATALOGO = null;
+async function catalogo(env, u) { if (!CATALOGO) { const r = await env.ASSETS.fetch(new Request(new URL("/catalogo.json", u))); const j = await r.json(); CATALOGO = new Map(j.p.map((x) => [x[0], x])); } return CATALOGO; }
+export function listaDeSurtido(items, cat) {
+  const cmp = new Intl.Collator("es", { numeric: true }).compare;
+  return items.map(([id, q]) => { const x = cat.get(Number(id)) || []; return { id: Number(id), q, n: x[1] || "", pr: x[2] || "", pasillo: x[3] ?? 99, zona: x[7] || "seco", ubicacion: x[8] || "", contenedor: x[9] || "", peso_g: x[11] ?? null }; })
+    .sort((a, b) => (ORDEN_ZONA.indexOf(a.zona) - ORDEN_ZONA.indexOf(b.zona)) || (a.ubicacion && b.ubicacion ? cmp(a.ubicacion, b.ubicacion) : (a.ubicacion ? -1 : b.ubicacion ? 1 : 0)) || (a.pasillo - b.pasillo) || (a.id - b.id));
+}
 const sala = (env, codigo) => env.SALA.get(env.SALA.idFromName(codigo));
 const registro = (env) => env.REGISTRO.get(env.REGISTRO.idFromName("casa"));
 const vista = (s) => (s ? { v: s.v, items: s.items, gente: s.gente, pagado: s.pagado } : { error: "no" });
@@ -70,8 +80,9 @@ export default {
       const quien = d.pase ? await verificarPase(d.pase, u.hostname).catch(() => null) : null;
       const p = { folio: String(d.folio || "").slice(0, 30), t: Date.now(), items: Array.isArray(d.items) ? d.items.slice(0, 1000) : [], sub: +d.sub || 0, env: +d.env || 0, tot: +d.tot || 0, dir: d.dir || null, cuando: String(d.cuando || "").slice(0, 60), notas: String(d.notas || "").slice(0, 200), fac: d.fac || null, pago: "demo", cuenta: quien ? { sub: quien.sub, email: quien.email, name: quien.name } : null, ciudad: req.cf?.city || "" };
       if (!/^C30-[\w-]+$/.test(p.folio)) return json({ error: "folio" }, 400);
+      try { p.surtido = listaDeSurtido(p.items, await catalogo(env, u)); } catch {}
       await registro(env).pedido(p);
-      return json({ ok: 1, folio: p.folio });
+      return json({ ok: 1, folio: p.folio, surtido: (p.surtido || []).map((x) => [x.zona, x.ubicacion, x.n, x.q]) });
     }
     if (ruta === "/api/avisame" && m === "POST") {
       let d; try { d = await req.json(); } catch { return json({ error: "datos" }, 400); }

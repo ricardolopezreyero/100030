@@ -96,6 +96,26 @@ CORTO = {"Frutos secos, semillas y fruta deshidratada":"Frutos secos y semillas"
 # Orden de pasillos: lo que más se compra primero (menos desplazamiento para llegar)
 ORDEN = ["Frutas","Verduras y hortalizas","Huevo y lácteos","Pan y tortillas","Carnes y aves","Agua y bebidas","Quesos","Salchichonería","Pescados y mariscos","Comida lista y para llevar","Congelados","Arroz, pastas y granos enteros","Leguminosas","Enlatados y conservas","Aceites, vinagres y grasas","Salsas, aderezos y condimentos","Especias y sazonadores","Hierbas frescas y chiles","Desayuno","Café, té e infusiones","Bebidas vegetales","Azúcar, endulzantes, harinas y repostería","Frutos secos, semillas y fruta deshidratada","Botanas y antojos","Chocolates y dulces","Vinos, cervezas y licores","Limpieza del hogar","Lavandería","Papel y desechables","Cocina: bolsas, envolturas y utensilios","Higiene personal","Cuidado bucal","Cuidado femenino","Piel y sol","Bebés y niños","Botiquín y farmacia sin receta","Vitaminas y suplementos","Mascotas","Ferretería y hogar básico","Papelería y escuela","Jardín, alberca y asador","Deporte y bienestar"]
 
+# RLR · Bodega (lista para personas hoy y robots 24 h después): cada producto tiene una zona; la ubicación fija
+# («3-E-07-2», «R-08-3»), el contenedor, las medidas (cm) y el peso (g) quedan como campos para llenarse al montar
+# la bodega, sin migrar nada. Orden de surtido: bultos → seco (pasillos) → frutas y verduras → frío → congelado.
+ZONAS = ["bultos", "limpieza", "farmacia", "alcohol", "seco", "frutas y verduras", "frio", "congelado"]
+Z_PASILLO = {"Frutas": "frutas y verduras", "Verduras y hortalizas": "frutas y verduras", "Hierbas frescas y chiles": "frutas y verduras",
+ "Huevo y lácteos": "frio", "Quesos": "frio", "Carnes y aves": "frio", "Pescados y mariscos": "frio", "Salchichonería": "frio", "Comida lista y para llevar": "frio", "Bebidas vegetales": "frio",
+ "Congelados": "congelado", "Botiquín y farmacia sin receta": "farmacia", "Vitaminas y suplementos": "farmacia", "Cuidado femenino": "farmacia",
+ "Vinos, cervezas y licores": "alcohol", "Limpieza del hogar": "limpieza", "Lavandería": "limpieza"}
+BULTO = re.compile(r"(?<![\d.])(20 L|10 L|5 L|24 × |12 × 355|15 kg|10 kg|8 kg|5 kg|4 kg|32 rollos|paquete 24)")
+def zona_de(pas, n, pr):
+    if pas == "Congelados" or n.startswith("Hielo"): return "congelado"
+    if BULTO.search(pr): return "bultos"
+    if pas == "Vinos, cervezas y licores" and re.search(r"sin alcohol|Clamato|Sangrita|Agua quina", n): return "seco"
+    if pas == "Pescados y mariscos" and re.search(r"lata|Anchoas", n + " " + pr): return "seco"
+    if pas == "Hierbas frescas y chiles" and " seco" in n: return "seco"
+    if pas in ("Agua y bebidas", "Desayuno", "Leguminosas", "Salsas, aderezos y condimentos", "Enlatados y conservas") and re.search(r"del día|recién exprimido|Kombucha|frío listo|Hummus|Tofu|Tempeh|Kéfir|Salsa (verde|roja) lista|Pico de gallo|Guacamole|Salsa casera|Pesto|Kimchi|Chucrut|Colágeno hidrolizado$", n): return "frio" if "Colágeno" not in n else "seco"
+    if pas == "Leguminosas" and n.startswith("Edamame"): return "congelado"
+    if n.startswith("Masa de maíz"): return "frio"
+    return Z_PASILLO.get(pas, "seco")
+
 def main():
     filas = list(csv.DictReader(open(os.path.join(RAIZ, "datos/base-982.csv"), encoding="utf-8-sig")))
     assert len(filas) == 982
@@ -125,15 +145,17 @@ def main():
         pid = next(p["id"] for p in pasillos if p["n"] == x["pas"])
         # unidad: kg se vende por kilo (medios kilos); lo demás por pieza
         porkg = x["pr"] == "kg"
-        salida.append([i, x["n"], x["pr"], pid, x["p"], (1 if x["f"] else 0) | (2 if x["l"] else 0) | (4 if x["m"] else 0) | (8 if porkg else 0), ""])
+        # marca, zona, ubicación fija, contenedor, medidas [largo, ancho, alto] en cm, peso en g (vacíos hasta montar la bodega)
+        salida.append([i, x["n"], x["pr"], pid, x["p"], (1 if x["f"] else 0) | (2 if x["l"] else 0) | (4 if x["m"] else 0) | (8 if porkg else 0), "", zona_de(x["pas"], x["n"], x["pr"]), "", "", None, None])
     assert len(salida) == 1000 and all(isinstance(s[4], int) and s[4] > 0 for s in salida)
-    json.dump({"v": 1, "autor": "RLR", "campos": ["id", "nombre", "presentacion", "pasillo", "precio", "banderas", "marca"], "banderas": {"1": "nunca falta", "2": "longevidad", "4": "con medida", "8": "por kilo"}, "pasillos": pasillos, "p": salida},
+    json.dump({"v": 1, "autor": "RLR", "campos": ["id", "nombre", "presentacion", "pasillo", "precio", "banderas", "marca", "zona", "ubicacion", "contenedor", "medidas_cm", "peso_g"], "zonas": ZONAS, "banderas": {"1": "nunca falta", "2": "longevidad", "4": "con medida", "8": "por kilo"}, "pasillos": pasillos, "p": salida},
               open(os.path.join(RAIZ, "publico/catalogo.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(RAIZ, "datos/catalogo-1000.csv"), "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["SKU", "Pasillo", "Producto", "Presentación", "Marca", "Precio MXN", "Nunca debe faltar", "Suma a la longevidad", "Con medida"])
+        w.writerow(["SKU", "Pasillo", "Producto", "Presentación", "Marca", "Precio MXN", "Nunca debe faltar", "Suma a la longevidad", "Con medida", "Zona", "Ubicación", "Contenedor", "Largo cm", "Ancho cm", "Alto cm", "Peso g"])
         for s in salida:
-            w.writerow([f"C30-{s[0]:04d}", pasillos[s[3]]["n"], s[1], s[2], s[6], s[4], "Sí" if s[5] & 1 else "", "Sí" if s[5] & 2 else "", "Sí" if s[5] & 4 else ""])
+            w.writerow([f"C30-{s[0]:04d}", pasillos[s[3]]["n"], s[1], s[2], s[6], s[4], "Sí" if s[5] & 1 else "", "Sí" if s[5] & 2 else "", "Sí" if s[5] & 4 else "", s[7], s[8], s[9], "", "", "", ""])
+    import collections; print("zonas:", dict(collections.Counter(x[7] for x in salida)))
     print("productos:", len(salida), "pasillos:", len(pasillos), "nunca faltan:", sum(1 for s in salida if s[5] & 1), "ticket promedio por producto: $", round(sum(s[4] for s in salida) / 1000, 1))
 
 if __name__ == "__main__":

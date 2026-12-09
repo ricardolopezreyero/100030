@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<!-- RLR · Bodega 100030 · plano y necesidades · v2 lista para robots · Ricardo López Reyero -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodega 100030</title>
+<meta name="claude:search" content="Plano y lista de necesidades de una bodega oscura para surtir mil productos de súper en treinta minutos, preparada para que hoy la operen personas y después robots las 24 horas. Muestra el plano por temperatura con dos vistas (hoy y con robots), el recorrido del surtidor, el puerto de salida con casilleros y ventanilla de autoservicio para autos, las fases de automatización y lo que hay que conseguir. Es un plano tipo dark store con checklist de equipo, personal y permisos.">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plano de obra, claro y de trabajo; la conclusión primero
+   IDEA: la lámina de un arquitecto con dos calcas: hoy y con robots
+   PICTURE: el plano completo con el recorrido del surtidor o la zona de robots encima
+   COLOUR and TYPE: papel blanco, tinta casi negra, zonas por temperatura, magenta de ruta y verde azulado para robots; Archivo
+   LAYOUT: título y cifras, plano a todo lo ancho, luego flujo, robots, zonas, anaqueles, salida y la lista para arrancar */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#141a20,#e8ecef);--mut:light-dark(#4d5863,#a9b3bc);--line:light-dark(#d9dde1,#2a323a);
+--seco:light-dark(#ece4d3,#3a3226);--rack:light-dark(#c9b48c,#6b5a3c);--frio:light-dark(#cfe5f4,#16364b);--cong:light-dark(#9ec8e8,#1d4f78);
+--fyv:light-dark(#d6ebc7,#23402a);--bulto:light-dark(#e3d6c3,#43382b);--salida:light-dark(#f8d2ae,#5a3518);--gente:light-dark(#e4e0f0,#2f2a44);
+--recibo:light-dark(#eceeef,#232a31);--ruta:#d6127e;--robot:light-dark(#0b7d6e,#3fd1bb);--vidrio:light-dark(#5b9bd0,#7fb6e3);--card:light-dark(#f6f7f8,#171d23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:800;font-stretch:88%}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px;font-weight:800;font-stretch:88%;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px;color:var(--mut);max-width:64ch}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.kpi{background:var(--bg);padding:14px 16px}.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-stretch:85%;white-space:nowrap}.kpi span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.plano{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.vistas{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.vistas button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.vistas button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.vistas button:focus-visible,.plano .z:focus-visible{outline:3px solid var(--ruta);outline-offset:2px}
+.plano svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink);font-family:Archivo,sans-serif}
+.plano .z{stroke:var(--ink);stroke-width:.5;cursor:pointer;transition:filter .15s}
+.plano .z:hover,.plano .z.on{filter:brightness(.93) saturate(1.3)}
+.plano text{fill:var(--ink);font-size:4.2px;text-anchor:middle;pointer-events:none}
+.plano .s{font-size:3.1px;fill:var(--mut)}.plano .b{font-weight:700}
+.plano .rb{display:none}.plano svg.r .rb{display:inline}.plano svg.r .hoy{display:none}
+.plano .rt{fill:var(--robot);font-weight:700}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:14px 0 0}
+.leyenda i{display:inline-block;width:14px;height:14px;border:1px solid var(--ink);vertical-align:-2px;margin-right:6px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;margin-top:18px;padding:18px;background:var(--card);border-radius:6px}
+.panel b{font-size:22px}.panel .m{color:var(--mut);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.pasos{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.pasos li{counter-increment:p;padding-top:10px;border-top:3px solid var(--ink)}
+.pasos li::before{content:counter(p);font-weight:800;font-size:28px;display:block;line-height:1}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 8px}
+.fases div{background:var(--bg);padding:16px}
+.fases b{display:block;font-size:13px;color:var(--robot);margin-bottom:2px}
+.fases h3{font-size:19px}
+.fases p{font-size:15px;margin:0 0 8px}
+.fases .o{font-size:14px;color:var(--mut);margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:800;border-bottom:0}
+tr.sub td{font-weight:700;background:var(--card)}
+.sw{display:inline-block;width:11px;height:11px;border:1px solid var(--ink);margin-right:7px;vertical-align:-1px}
+.nota{font-size:14px;color:var(--mut)}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.dec div{background:var(--card);padding:16px;border-radius:6px}
+.dec b{display:block;margin-bottom:4px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(min-width:1100px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:26px}}
+@media(max-width:700px){.panel{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+#ruta{stroke-dasharray:3 2;animation:corre 6s linear infinite}
+@keyframes corre{to{stroke-dashoffset:-50}}
+@media(prefers-reduced-motion:reduce){.plano .z{transition:none}#ruta{animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>La bodega de 100030 cabe en 268 m² y ya está lista para robots</h1>
+<p class="lead">Hoy la operan personas: un surtidor recorre unos 65 metros y vuelve con el pedido completo. El día que lleguen los robots, trabajarán 24 horas en el mismo edificio, sin tirar muros. La zona de producto ya está separada de la zona de personas, todo vive en contenedores estándar y todo sale por un solo puerto: casilleros para las motos y una ventanilla de autoservicio para los autos y los Tesla.</p>
+<div class="kpis">
+<div class="kpi"><b>268 m²</b><span>bajo techo, 12.4 × 21.6 m</span></div>
+<div class="kpi"><b>~150 m²</b><span>de patio: 10 motos y carril para 3 autos</span></div>
+<div class="kpi"><b>40 módulos</b><span>de anaquel con ~900 contenedores</span></div>
+<div class="kpi"><b>18 puertas</b><span>de cristal: 15 de refrigerado y 3 de congelado</span></div>
+<div class="kpi"><b>~4 min</b><span>para surtir un pedido de 20 artículos</span></div>
+<div class="kpi"><b>~15 %</b><span>más de inversión para dejarla lista para robots</span></div>
+</div>
+</div></header>
+
+<section class="plano" aria-label="Plano de la bodega">
+<div class="vistas" role="group" aria-label="Vista del plano">
+<button type="button" id="vHoy" aria-pressed="true">Hoy: personas</button>
+<button type="button" id="vRob" aria-pressed="false">Después: robots 24 h</button>
+</div>
+<div class="scroll">
+<svg id="svg" viewBox="-56 -50 372 200" role="img" aria-label="Plano: recibo atrás a la izquierda; al centro, tres pasillos de anaqueles secos y el pasillo frío frente a las cámaras; adelante, cierre, puerto de salida con casilleros al frente y ventanilla de autoservicio al costado, baños, personal y estación de repartidores; afuera, 10 motos al frente y un carril lateral para 3 autos. La vista de robots marca la zona de producto que se cierra para ellos, sus cargadores, el brazo del puerto y el cubo de contenedores.">
+<defs>
+<pattern id="mod" width="10" height="10" patternUnits="userSpaceOnUse" x="36" y="0"><path d="M10 0V10" stroke="currentColor" stroke-width=".35" opacity=".55"/></pattern>
+<marker id="fl" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#d6127e"/></marker>
+<marker id="fc" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
+</defs>
+<!-- RLR: zonas en decímetros; x = fondo del local, y = ancho -->
+<rect class="z" data-z="recibo" x="0" y="0" width="36" height="87" fill="var(--recibo)"/>
+<rect class="z" data-z="fyv" x="0" y="87" width="36" height="37" fill="var(--fyv)"/>
+<rect class="z" data-z="seco" x="36" y="0" width="112" height="71" fill="var(--seco)"/>
+<g fill="var(--rack)" stroke="var(--ink)" stroke-width=".4" style="pointer-events:none">
+<rect x="36" y="0" width="100" height="5"/><rect x="36" y="17" width="100" height="10"/><rect x="36" y="39" width="100" height="10"/><rect x="36" y="61" width="100" height="10"/>
+</g>
+<g fill="url(#mod)" style="pointer-events:none"><rect x="36" y="0" width="100" height="5"/><rect x="36" y="17" width="100" height="10"/><rect x="36" y="39" width="100" height="10"/><rect x="36" y="61" width="100" height="10"/></g>
+<g stroke="var(--ink)" stroke-width=".3"><path d="M36 22H136M36 44H136M36 66H136"/></g>
+<rect class="z" data-z="frio-p" x="36" y="71" width="140" height="16" fill="var(--bg)"/>
+<rect class="z" data-z="camara" x="36" y="87" width="116" height="37" fill="var(--frio)"/>
+<rect class="z" data-z="cong" x="152" y="87" width="24" height="37" fill="var(--cong)"/>
+<rect class="z" data-z="bultos" x="148" y="0" width="28" height="34" fill="var(--bulto)"/>
+<rect class="z" data-z="salida" x="148" y="34" width="28" height="37" fill="var(--salida)"/>
+<rect class="z" data-z="puerto" x="176" y="0" width="40" height="44" fill="var(--salida)"/>
+<rect class="z" data-z="banop" x="176" y="44" width="20" height="22" fill="var(--gente)"/>
+<rect class="z" data-z="banor" x="196" y="44" width="20" height="22" fill="var(--gente)"/>
+<rect class="z" data-z="personal" x="176" y="66" width="40" height="28" fill="var(--gente)"/>
+<rect class="z" data-z="estacion" x="176" y="94" width="40" height="30" fill="var(--salida)" fill-opacity=".55"/>
+<!-- puertas de cristal: 15 refrigerado + 3 congelado -->
+<g fill="var(--vidrio)" style="pointer-events:none">
+<rect x="38.4" y="85.8" width="6.6" height="2.4"/><rect x="46" y="85.8" width="6.6" height="2.4"/><rect x="53.6" y="85.8" width="6.6" height="2.4"/><rect x="61.2" y="85.8" width="6.6" height="2.4"/><rect x="68.8" y="85.8" width="6.6" height="2.4"/><rect x="76.4" y="85.8" width="6.6" height="2.4"/><rect x="84" y="85.8" width="6.6" height="2.4"/><rect x="91.6" y="85.8" width="6.6" height="2.4"/><rect x="99.2" y="85.8" width="6.6" height="2.4"/><rect x="106.8" y="85.8" width="6.6" height="2.4"/><rect x="114.4" y="85.8" width="6.6" height="2.4"/><rect x="122" y="85.8" width="6.6" height="2.4"/><rect x="129.6" y="85.8" width="6.6" height="2.4"/><rect x="137.2" y="85.8" width="6.6" height="2.4"/><rect x="144.8" y="85.8" width="6.6" height="2.4"/>
+<rect x="153.2" y="85.8" width="6.6" height="2.4"/><rect x="160.8" y="85.8" width="6.6" height="2.4"/><rect x="168.4" y="85.8" width="6.6" height="2.4"/>
+</g>
+<!-- puertas y aberturas -->
+<g fill="var(--bg)" style="pointer-events:none">
+<rect x="-1" y="22" width="2" height="30"/><rect x="35" y="98" width="2" height="9"/><rect x="151" y="98" width="2" height="9"/><rect x="10" y="86" width="14" height="2"/>
+<rect x="175" y="6" width="2" height="24"/><rect x="175" y="35" width="2" height="8"/><rect x="175" y="50" width="2" height="9"/><rect x="215" y="50" width="2" height="9"/>
+<rect x="175" y="75" width="2" height="9"/><rect x="215" y="78" width="2" height="8"/><rect x="215" y="104" width="2" height="10"/>
+</g>
+<rect x="0" y="0" width="216" height="124" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<!-- puerto de salida: casilleros al frente y ventanilla al costado -->
+<rect x="214.8" y="3" width="2.4" height="38" fill="var(--ruta)" style="pointer-events:none"/>
+<rect x="183" y="-1.2" width="24" height="2.4" fill="var(--ruta)" style="pointer-events:none"/>
+<!-- exterior: proveedor, carril de autos, motos -->
+<rect x="-50" y="27" width="42" height="20" rx="2" fill="none" stroke="var(--ink)" stroke-width=".5" stroke-dasharray="2 1.5"/>
+<text x="-29" y="36">Proveedor</text><text class="s" x="-29" y="41">andén trasero</text>
+<rect x="-50" y="-33" width="300" height="28" fill="none" stroke="var(--ink)" stroke-width=".4" stroke-dasharray="2 1.5"/>
+<g fill="var(--salida)" stroke="var(--ink)" stroke-width=".35">
+<rect x="171" y="-30" width="48" height="22" rx="4"/><rect x="118" y="-30" width="48" height="22" rx="4"/><rect x="65" y="-30" width="48" height="22" rx="4"/>
+</g>
+<path d="M-40 -19H52M226 -19H244" stroke="currentColor" stroke-width=".5" marker-end="url(#fc)"/>
+<text x="90" y="-38" class="b">Carril de autoservicio · 3 autos en fila</text><text x="195" y="-38" class="s">ventanilla de carga</text>
+<text x="-20" y="-22" class="s">entran por atrás</text><text x="236" y="-22" class="s">salen al frente</text>
+<rect x="219" y="3" width="26" height="118" fill="none" stroke="var(--ink)" stroke-width=".4" stroke-dasharray="2 1.5"/>
+<g fill="var(--salida)" stroke="var(--ink)" stroke-width=".35">
+<rect x="222" y="8" width="20" height="7" rx="2"/><rect x="222" y="19" width="20" height="7" rx="2"/><rect x="222" y="30" width="20" height="7" rx="2"/><rect x="222" y="41" width="20" height="7" rx="2"/><rect x="222" y="52" width="20" height="7" rx="2"/><rect x="222" y="63" width="20" height="7" rx="2"/><rect x="222" y="74" width="20" height="7" rx="2"/><rect x="222" y="85" width="20" height="7" rx="2"/><rect x="222" y="96" width="20" height="7" rx="2"/><rect x="222" y="107" width="20" height="7" rx="2"/>
+</g>
+<text x="268" y="60" class="b">10 motos</text><text class="s" x="268" y="65">bajo techo, frente</text><text class="s" x="268" y="69">a los casilleros</text>
+<!-- vista hoy: recorrido del surtidor -->
+<g class="hoy">
+<polyline id="ruta" points="164,56 160,22 142,14 32,14 32,30 142,30 142,52 32,52 18,78 18,100 18,80 42,79 172,79 165,62 190,30" fill="none" stroke="var(--ruta)" stroke-width="1.3" stroke-linejoin="round" marker-mid="url(#fl)"/>
+</g>
+<!-- vista robots -->
+<g class="rb" style="pointer-events:none">
+<path d="M36 0H216V44H176V124H0V87H36Z" fill="var(--robot)" fill-opacity=".1" stroke="var(--robot)" stroke-width="1.2" stroke-dasharray="4 2"/>
+<rect x="38" y="2" width="96" height="67" fill="none" stroke="var(--robot)" stroke-width=".8"/>
+<g fill="var(--robot)"><rect x="137.5" y="4" width="9" height="6" rx="1"/><rect x="137.5" y="14" width="9" height="6" rx="1"/><rect x="137.5" y="24" width="9" height="6" rx="1"/><rect x="137.5" y="34" width="9" height="6" rx="1"/></g>
+<circle cx="196" cy="20" r="7" fill="none" stroke="var(--robot)" stroke-width="1.2"/><path d="M196 20L208 12M196 20L195 1" stroke="var(--robot)" stroke-width="1.2"/>
+<rect x="5" y="62" width="26" height="14" fill="var(--robot)" fill-opacity=".25" stroke="var(--robot)" stroke-width=".6"/>
+<rect x="34" y="20" width="4" height="10" fill="var(--robot)"/><rect x="174" y="74" width="4" height="10" fill="var(--robot)"/>
+</g>
+<!-- etiquetas -->
+<text x="18" y="52" class="b">Recibo</text><text class="s" x="18" y="57">revisión y báscula</text>
+<g class="hoy"><text class="s" x="18" y="69">también cruce de arriba</text></g>
+<text x="18" y="112" class="b">Frutas y</text><text x="18" y="117" class="b">verduras</text><text class="s" x="18" y="121">10–12 °C</text>
+<g class="hoy">
+<text x="86" y="10.5">Pasillo 1 · hogar, mascotas y, en la fila A, limpieza</text>
+<text x="86" y="34.5">Pasillo 2 · cuidado personal, farmacia, alcohol y dulces</text>
+<text x="86" y="56.5">Pasillo 3 · despensa</text>
+<text x="110" y="83.5">Pasillo frío · a un lado bebidas, frutos secos y pan</text>
+</g>
+<g class="rb">
+<text x="86" y="10.5" class="rt">Racks de contenedores de hasta 5 m</text>
+<text x="86" y="34.5" class="rt">o un cubo sobre la misma huella</text>
+<text x="86" y="56.5" class="rt">Robots 24 h, sin personas</text>
+<text x="18" y="70.5" class="rt" style="font-size:3.4px">trasvase a</text><text x="18" y="74.5" class="rt" style="font-size:3.4px">contenedores</text>
+<text x="143" y="44" class="rt" style="font-size:3.2px;text-anchor:start" transform="rotate(90 143 44)">cargadores</text>
+<text x="196" y="33" class="rt">brazo robot</text>
+<text x="36" y="17" class="rt" style="font-size:3.2px;text-anchor:end">reja</text>
+<text x="110" y="83.5" class="rt">Pasillo frío · lo último en automatizarse</text>
+</g>
+<text x="94" y="104" class="b">Cámara refrigerada · 2–4 °C</text><text class="s" x="94" y="109">15 puertas de cristal; se llena por dentro, desde atrás</text>
+<text x="164" y="104" class="b">Congelado</text><text class="s" x="164" y="109">−18 a −22 °C</text>
+<text x="162" y="14" class="b">Bultos</text><text class="s" x="162" y="19">garrafones, packs,</text><text class="s" x="162" y="23">croquetas, carbón</text>
+<text x="162" y="48" class="b">Cierre</text><text class="s" x="162" y="53">revisar, pesar,</text><text class="s" x="162" y="57">sellar, etiquetar</text>
+<g class="hoy"><text x="196" y="32" class="b">Puerto de</text><text x="196" y="37" class="b">salida</text></g>
+<text class="s" x="196" y="9">ventanilla ↑ · casilleros →</text>
+<text x="186" y="54" class="b">Baño</text><text class="s" x="186" y="59">personal</text>
+<text x="206" y="54" class="b">Baño</text><text class="s" x="206" y="59">repartidores</text>
+<text x="196" y="76" class="b">Personal y</text><text x="196" y="81" class="b">encargado</text><text class="s" x="196" y="87">lockers · comedor · aseo</text>
+<text x="196" y="106" class="b">Estación de</text><text x="196" y="111" class="b">repartidores</text><text class="s" x="196" y="117">bancas · bebedero · carga</text>
+<!-- cotas -->
+<path d="M0 132H216M0 129.5V134.5M216 129.5V134.5M0 140H50M0 138V142M50 138V142" stroke="var(--ink)" stroke-width=".4"/>
+<text x="108" y="137" class="s">21.6 m de fondo · 12.4 m de frente</text><text x="25" y="145.5" class="s">5 m</text>
+</svg>
+</div>
+<div class="band" style="padding-top:12px;padding-bottom:20px"><div class="wrap">
+<div class="leyenda">
+<span><i style="background:var(--seco)"></i>Seco, 20–25 °C</span><span><i style="background:var(--fyv)"></i>Frutas y verduras, 10–12 °C</span><span><i style="background:var(--frio)"></i>Refrigerado, 2–4 °C</span><span><i style="background:var(--cong)"></i>Congelado</span><span><i style="background:var(--salida)"></i>Salida y repartidores</span><span><i style="background:var(--gente)"></i>Personal</span><span><i style="background:var(--ruta);border-color:var(--ruta)"></i>Recorrido y puerto de salida</span><span><i style="background:var(--robot);border-color:var(--robot)"></i>Zona de robots</span>
+</div>
+<div class="panel" id="panel" aria-live="polite"></div>
+<p class="nota" style="margin-top:10px">Toca una zona del plano para ver qué lleva. Cambia arriba entre «Hoy» y «Después» para ver qué hacen los robots en el mismo edificio. Las medidas sirven para buscar local y pedir cotizaciones; el arquitecto las ajusta al local que se consiga.</p>
+</div></div>
+</section>
+
+<section class="band"><div class="wrap">
+<h2>Un pedido recorre la bodega una sola vez, sin regresarse</h2>
+<p>La regla que ordena todo: <b>se entra por atrás y se sale por adelante</b>. El producto llega por el recibo, se acomoda desde atrás y sale por el puerto del frente. El surtidor nunca se cruza con el proveedor, y el repartidor nunca entra a la bodega. Es la misma regla que van a seguir los robots.</p>
+<ol class="pasos">
+<li><b>Recibo.</b> El proveedor descarga por la cortina trasera, de 6 a 9 de la mañana. Se revisa, se pesa y cada producto se pasa de su caja a su contenedor.</li>
+<li><b>Acomodo.</b> Cada uno de los 1,000 productos tiene un lugar y un contenedor fijos para siempre. El frío se llena por dentro de las cámaras.</li>
+<li><b>Surtido.</b> Primero los bultos, que van al fondo de la bolsa. Luego los tres pasillos en zigzag, las frutas y verduras, el refrigerado y, al final, lo congelado.</li>
+<li><b>Cierre.</b> Se revisa el pedido, se pesa lo que va por kilo, se sella en bolsa estándar y se imprime la etiqueta. El hielo se agrega aquí.</li>
+<li><b>Puerto de salida.</b> Las bolsas de moto entran a un casillero que el repartidor abre por fuera con su celular. Las de auto se entregan por la ventanilla del costado.</li>
+<li><b>Moto o auto.</b> Las motos llevan los pedidos normales. Los autos y los Tesla pasan por el carril de autoservicio y se llevan garrafones, pedidos grandes y los más lejanos.</li>
+</ol>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>Lista para robots: lo que se hace hoy para no tirar nada mañana</h2>
+<p>La idea es que el edificio ya tenga hoy la forma que necesitan los robots, aunque los primeros años lo operen personas. Por eso lo caro y lo difícil de cambiar (la altura, el piso, la luz, la red y la forma de salir) se resuelve desde el primer día. Lo que se compra después son solo los robots, y se van sumando por fases sin cerrar la tienda.</p>
+<div class="fases">
+<div><b>Fase 0 · hoy</b><h3>Personas con carrito</h3><p>Surtidores con carritos y contenedores. Todos los movimientos se escanean y quedan registrados.</p><p class="o">Obra: la de este plano, ya preparada.</p></div>
+<div><b>Fase 1</b><h3>Robots que acompañan</h3><p>Carritos robot que siguen al surtidor y llevan solos el pedido al cierre. La persona solo toma productos y deja de caminar de regreso.</p><p class="o">Obra: ninguna. Usan los cargadores y la red que ya están.</p></div>
+<div><b>Fase 2</b><h3>El producto viene a la persona</h3><p>Robots traen el contenedor a una estación junto al cierre. Las góndolas se cambian por racks de contenedores de hasta 5 m en las mismas filas, y caben más productos en el mismo piso.</p><p class="o">Obra: cambiar anaqueles y cerrar la reja de la zona de robots.</p></div>
+<div><b>Fase 3</b><h3>Bodega sin personas, 24 h</h3><p>Un cubo de contenedores sobre la misma huella, con robots arriba, y un brazo robot en el puerto que llena casilleros y pasa bolsas por la ventanilla a la cajuela de un Tesla sin chofer. Las personas quedan en el recibo, el mantenimiento y los casos raros.</p><p class="o">Obra: montar el cubo y el brazo. Muros, piso, frío y salida no se tocan.</p></div>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Se deja listo hoy</th><th>Por qué lo necesita un robot</th><th>Cómo sirve hoy a las personas</th><th class="n">Extra, miles de MXN</th></tr></thead>
+<tbody>
+<tr><td><b>Altura libre de 5 m</b> y sin columnas en la zona de anaqueles</td><td>Los racks y el cubo de contenedores crecen hacia arriba: 1,000 productos con más inventario en el mismo piso</td><td>Más aire y luz; la reserva arriba de las góndolas</td><td class="n">criterio del local</td></tr>
+<tr><td><b>Piso nivelado para robots</b>, sin escalones; las cámaras frías a ras de piso</td><td>Las ruedas y los sensores fallan con escalones, juntas abiertas o desniveles de más de 3 mm en 3 m</td><td>Los carritos ruedan sin brincos y nadie se tropieza al entrar al frío</td><td class="n">60–120</td></tr>
+<tr><td><b>Un contenedor estándar por producto</b> de 30 × 40 cm, tres por repisa</td><td>El robot mueve contenedores, no productos sueltos. Es la unidad que van a usar todas las fases</td><td>Anaquel ordenado, conteo rápido y reabasto cambiando el contenedor completo</td><td class="n">120–250</td></tr>
+<tr><td><b>Código en cada ubicación y cada contenedor</b>, más la medida y el peso de los 1,000 productos</td><td>Un robot necesita saber dónde está todo y cuánto mide y pesa cada cosa para tomarla sin romperla</td><td>El surtidor escanea y no se equivoca</td><td class="n">10–20</td></tr>
+<tr><td><b>Zona de producto que se puede cerrar</b>: dos puntos de reja (recibo y personal)</td><td>Los robots que trabajan rápido 24 h no deben compartir espacio con personas</td><td>Hoy son puertas abiertas; marcan quién entra a la zona de producto</td><td class="n">10–20</td></tr>
+<tr><td><b>Cargadores de robots</b>: 4 lugares con contacto en el cruce de los pasillos</td><td>Se cargan solos entre pedidos, sin estorbar</td><td>Hoy sirven para cargar carritos, celulares y lectores</td><td class="n">10–20</td></tr>
+<tr><td><b>Puerto de salida único</b>: casilleros con chapa electrónica y ventanilla de autoservicio</td><td>El robot deja la bolsa y el repartidor o el auto se la lleva sin cruzarse. Un brazo robot cabe en el puerto y la ventanilla tiene el hueco listo para una banda hacia la cajuela</td><td>El repartidor abre con su celular; el auto no se estaciona, pasa por su pedido</td><td class="n">70–140</td></tr>
+<tr><td><b>Tubería eléctrica vacía y acometida con margen</b> a patio, motos, cargadores y puerto</td><td>Robots, brazo y autos eléctricos 24 h piden más luz. Romper piso después cuesta mucho más</td><td>Ya quedan 3 cargadores para Tesla y 10 contactos para motos eléctricas</td><td class="n">40–80</td></tr>
+<tr><td><b>Red completa</b>: Wi-Fi que llegue a cámaras frías y patio, cableado y doble internet</td><td>Una flota de robots no puede perder señal ni un segundo</td><td>Lectores, pantallas, cámaras y la app de la tienda siempre conectados</td><td class="n">40–80</td></tr>
+<tr><td><b>Datos desde el primer día</b>: cada entrada, acomodo y surtido registrado</td><td>Con meses de datos se sabe qué robots comprar, cuántos y dónde se mueve cada producto. El sistema se conecta a robots de cualquier marca con el estándar abierto VDA 5050</td><td>El encargado ve qué se vende, qué falta y cuánto tarda cada pedido</td><td class="n">en la app</td></tr>
+</tbody>
+<tfoot><tr><td>Extra para dejarla lista para robots</td><td></td><td></td><td class="n">360–730</td></tr></tfoot>
+</table></div>
+<p class="nota">Lo que no cambia con los robots: la forma del edificio, los fríos en cascada, el recibo atrás, el puerto adelante y la zona de personas. El frío es lo último que se automatiza, porque los robots para trabajar a −20 °C todavía son caros; hasta entonces lo surten personas, desde el mismo pasillo.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Los 1,000 productos, por dónde viven</h2>
+<p>Se clasificaron los 1,000 de la lista (sin los 12 servicios de mostrador, que no ocupan anaquel, y con los 30 que se agregaron). Los 308 que «nunca deben faltar» van a la altura de la mano, entre 0.8 y 1.5 m, y en los primeros módulos de cada pasillo.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Zona</th><th class="n">Productos</th><th>Dónde</th><th>Qué entra</th></tr></thead>
+<tbody>
+<tr><td><span class="sw" style="background:var(--seco)"></span>Despensa</td><td class="n">330</td><td>Pasillo 3 completo (20 módulos), fila G del pasillo frío (10) y 4 módulos del pasillo 2</td><td>Arroz, pastas, leguminosas, latas, aceites, salsas, especias, harinas, desayuno, café, bebidas sin frío, frutos secos, pan, botanas y dulces</td></tr>
+<tr><td><span class="sw" style="background:var(--frio)"></span>Refrigerado</td><td class="n">162</td><td>Cámara: 13 puertas, más 2 de bebidas frías</td><td>Lácteos, quesos, carnes, pescado, salchichonería, comida lista, salsas del día, huevo, masa, y unos 20 delicados de frutas y verduras (frutos rojos, hojas, hierbas)</td></tr>
+<tr><td><span class="sw" style="background:var(--seco)"></span>Hogar</td><td class="n">131</td><td>Pasillo 1 (14 módulos)</td><td>Papel, desechables, bolsas, ferretería, papelería, mascotas, jardín y deporte</td></tr>
+<tr><td><span class="sw" style="background:var(--seco)"></span>Cuidado personal</td><td class="n">92</td><td>Pasillo 2 (9 módulos)</td><td>Higiene, bucal, piel y sol, femenino, bebés</td></tr>
+<tr><td><span class="sw" style="background:var(--fyv)"></span>Frutas y verduras</td><td class="n">81</td><td>Cuarto de 10–12 °C, cajas inclinadas en tres paredes</td><td>Fruta y verdura que no aguanta el frío fuerte: plátano, aguacate, jitomate, mango, papa, cebolla, chiles</td></tr>
+<tr><td><span class="sw" style="background:var(--seco)"></span>Farmacia</td><td class="n">73</td><td>Pasillo 2, vitrina con llave (4 módulos)</td><td>Medicamentos sin receta, vitaminas y suplementos; deben estar abajo de 25 °C</td></tr>
+<tr><td><span class="sw" style="background:var(--seco)"></span>Limpieza</td><td class="n">46</td><td>Pasillo 1, fila A (6 módulos), lejos de la comida</td><td>Cloro, detergentes, insecticidas, limpiadores. Van en bolsa aparte</td></tr>
+<tr><td><span class="sw" style="background:var(--bulto)"></span>Bultos</td><td class="n">36</td><td>Tarimas bajas junto al puerto de salida</td><td>Garrafón, agua de 10 L, packs de 12 y 24, croquetas de 4 y 15 kg, arena, carbón, leña, papel de 32 rollos, detergente de 5 L</td></tr>
+<tr><td><span class="sw" style="background:var(--cong)"></span>Congelado</td><td class="n">26</td><td>3 puertas, más un arcón de hielo en el cierre</td><td>Verduras y fruta congelada, hamburguesas, pizzas, helado, paletas, edamame y hielo</td></tr>
+<tr><td><span class="sw" style="background:var(--seco)"></span>Alcohol</td><td class="n">23</td><td>Pasillo 2, jaula con llave (3 módulos)</td><td>Vinos, licores y cerveza. Una copia fría de la cerveza vive en las puertas de bebidas</td></tr>
+</tbody>
+<tfoot><tr><td>Total</td><td class="n">1,000</td><td></td><td></td></tr></tfoot>
+</table></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap grid2">
+<div>
+<h2>Anaqueles para surtir sin escalera</h2>
+<p><b>Módulo:</b> góndola de 1.0 m de frente, 0.5 m de fondo por cara y 2.4 m de alto, con 5 repisas a alturas fijas. En cada repisa caben tres contenedores de 30 × 40 cm. Se surte de 0.2 a 1.8 m. La repisa de arriba, de 1.9 a 2.4 m, es la <b>reserva</b>.</p>
+<p><b>Cuántos:</b> 10 módulos sencillos contra la pared (fila A) y 30 dobles (filas B–C, D–E y F–G): 70 caras de 1 m y unos 900 contenedores. Hacen falta unas 63 caras; quedan 7 para darle más frente a lo que más se vende.</p>
+<p><b>Pasillos:</b> 1.2 m, que es lo justo para el carrito y también para los robots de las fases 1 y 2. El pasillo frío mide 1.6 m porque las puertas de cristal abren hacia él.</p>
+<p><b>Ubicación fija:</b> cada producto tiene un código que no cambia. Por ejemplo, <code>3-E-07-2</code> es pasillo 3, fila E, módulo 7, repisa 2, y <code>R-08-3</code> es la puerta refrigerada 8, repisa 3. La app ordena la lista del surtidor en el orden del recorrido; esa misma lista es la que después recibe el robot.</p>
+</div>
+<div>
+<h2>Tres fríos en cascada</h2>
+<p><b>Cuarto de frutas y verduras, 10–12 °C (13 m²).</b> Está junto al recibo y sirve de antecámara: por él se entra a llenar la cámara refrigerada.</p>
+<p><b>Cámara refrigerada, 2–4 °C (43 m²).</b> Tiene 15 puertas de cristal hacia el pasillo frío y se llena por dentro. La carne y el pescado crudos van en las repisas de abajo. Por dentro se entra a la congelación.</p>
+<p><b>Congelación, −18 a −22 °C (9 m²).</b> Tiene 3 puertas y queda justo antes de la salida: lo congelado es lo último que toca el carrito.</p>
+<p>Así el aire frío pasa de un cuarto al otro sin salir a la bodega, y se gasta menos luz. Cada cámara lleva cortina de tiras, termómetro con alarma al celular, un botón de emergencia por dentro y el piso a ras, sin escalón.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+<div>
+<h2>Un solo puerto de salida para motos y autos</h2>
+<p>Todo lo que sale pasa por el <b>puerto de salida</b> (18 m²), en la esquina del frente, junto a los bultos y el cierre. Tiene dos caras hacia afuera:</p>
+<p><b>Al frente, casilleros para motos:</b> 16 casilleros con chapa electrónica y un refrigerador del mismo tipo para las bolsas frías. Se llenan por dentro y el repartidor los abre por fuera con su celular. Las 10 motos esperan bajo techo justo enfrente.</p>
+<p><b>Al costado, ventanilla de autoservicio:</b> los autos entran por atrás, avanzan por un carril donde caben 3 en fila, recogen en la ventanilla y salen al frente. No se estacionan ni se bajan. Hoy una persona les pasa las bolsas; después, una banda o el brazo robot las pone en la cajuela de un Tesla sin chofer. Los garrafones salen de aquí porque los bultos están al lado.</p>
+</div>
+<div>
+<h2>Dónde se descansa</h2>
+<p><b>Estación de repartidores (12 m²):</b> bancas para 10 personas, bebedero de agua fría, contactos para cargar celulares, casilleros, microondas, una pantalla con la fila de pedidos y aire acondicionado, porque en Torreón se pasa de 38 °C. Tiene puerta directa a las motos.</p>
+<p><b>Baños (4.4 m² cada uno):</b> el de repartidores se abre desde afuera, bajo el techo de las motos, y de preferencia lleva regadera. El del personal se abre desde la bodega. Están pegados y comparten la misma pared de tubería, así sale más barato.</p>
+<p><b>Personal (11 m²):</b> lockers, una mesa para comer, el escritorio del encargado y el cuarto de aseo. Antes de entrar a surtir hay un lavamanos, que la norma de higiene pide en el área de trabajo. Cuando lleguen los robots, esta es la puerta por la que el técnico entra a la zona de producto.</p>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>Lo que se necesita para echar a andar</h2>
+<p>Rangos para comparar cotizaciones, en miles de pesos. No son cotizaciones. No incluyen la renta ni el depósito del local, el inventario inicial, los vehículos ni los robots.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Qué</th><th>Cuánto</th><th>Para qué</th><th class="n">Miles de MXN</th></tr></thead>
+<tbody>
+<tr><td><b>Terreno y local</b></td><td>~270 m² techados en un terreno de unos 16 × 31 m</td><td>Con acceso por atrás (proveedor y carril de autos) y por el frente (motos). Carga trifásica y 5 m de altura libre</td><td class="n">renta</td></tr>
+<tr><td>Piso epóxico</td><td>270 m²</td><td>Se lava fácil y los carritos ruedan sin brincos</td><td class="n">80–140</td></tr>
+<tr><td>Instalación eléctrica y luz LED</td><td>Trifásica, unos 40 kW hoy</td><td>Cámaras, clima y luz pareja sin sombras en los pasillos</td><td class="n">150–250</td></tr>
+<tr><td>Muros, techo de motos y puertas</td><td>Divisiones, techo de 30 m², cortina de recibo</td><td>Separar zonas y dar sombra a las motos</td><td class="n">120–200</td></tr>
+<tr><td>Carril de autoservicio</td><td>Unos 3.5 × 26 m, señalado</td><td>Que los autos entren por atrás y salgan al frente sin cruzarse con las motos</td><td class="n">40–90</td></tr>
+<tr><td>Clima para la zona seca</td><td>~5 toneladas</td><td>Mantener abajo de 25 °C los medicamentos, chocolates y vitaminas</td><td class="n">90–150</td></tr>
+<tr><td>Baños, bebedero y lavamanos</td><td>2 baños completos, 1 bebedero</td><td>Personal y repartidores</td><td class="n">120–200</td></tr>
+<tr><td><b>Cámara refrigerada</b></td><td>43 m², 15 puertas de cristal</td><td>162 productos fríos y las bebidas frías</td><td class="n">900–1,400</td></tr>
+<tr><td><b>Cámara de congelación</b></td><td>9 m², 3 puertas</td><td>26 congelados</td><td class="n">350–550</td></tr>
+<tr><td>Cuarto de frutas y verduras</td><td>13 m², 10–12 °C</td><td>81 frescos, y es la antecámara del frío</td><td class="n">180–280</td></tr>
+<tr><td>Arcón de hielo</td><td>1</td><td>Hielo al cierre</td><td class="n">20–40</td></tr>
+<tr><td>Termómetros con alarma</td><td>4 sensores</td><td>Aviso al celular si un frío falla de noche</td><td class="n">15–30</td></tr>
+<tr><td><b>Góndolas</b></td><td>10 sencillas + 30 dobles, 2.4 m</td><td>Los 695 productos secos</td><td class="n">250–400</td></tr>
+<tr><td>Vitrina con llave y jaula</td><td>4 + 3 módulos</td><td>Farmacia y alcohol</td><td class="n">30–60</td></tr>
+<tr><td>Tarimas bajas y estante pesado</td><td>6 tarimas + 1 estante</td><td>Los 36 bultos</td><td class="n">20–40</td></tr>
+<tr><td>Carritos de surtido</td><td>6</td><td>Surtir 2 o 3 pedidos por vuelta, separados</td><td class="n">30–50</td></tr>
+<tr><td>Básculas, impresoras de etiquetas y celulares con lector</td><td>2 + 2 + 5</td><td>Pesar, etiquetar y escanear cada artículo</td><td class="n">50–90</td></tr>
+<tr><td>Mochilas térmicas y cajas para autos</td><td>10 + 3</td><td>Que el frío llegue frío</td><td class="n">30–50</td></tr>
+<tr><td><b>Planta de luz</b> con transferencia automática</td><td>30–40 kW</td><td>Que un apagón no eche a perder el frío</td><td class="n">250–400</td></tr>
+<tr><td>Seguridad</td><td>Extintores, detectores, señales, botiquín y cámaras</td><td>Protección Civil y cuidar el inventario</td><td class="n">60–110</td></tr>
+<tr class="sub"><td>Subtotal para operar con personas</td><td></td><td></td><td class="n">2,800–4,500</td></tr>
+<tr><td>Preparación para robots</td><td>Piso, contenedores, códigos, rejas, cargadores, puerto con casilleros electrónicos, tubería y red</td><td>El detalle está en la sección «Lista para robots»</td><td class="n">360–730</td></tr>
+</tbody>
+<tfoot><tr><td>Total aproximado</td><td></td><td></td><td class="n">3,200–5,300</td></tr></tfoot>
+</table></div>
+
+<h3 style="margin-top:28px">Personas por turno en hora pico</h3>
+<p>1 encargado, 3 surtidores, 1 en cierre y salida, y 1 en recibo y acomodo (en la mañana). Afuera, 10 repartidores en moto y 3 choferes. Con dos turnos se cubre de 7 a 23 h. Con robots, la bodega puede surtir las 24 horas y las personas se quedan en recibo, mantenimiento y atención de casos raros.</p>
+<h3>Permisos a confirmar con un gestor en Torreón</h3>
+<p>Uso de suelo y licencia de funcionamiento municipal; dictamen y programa interno de Protección Civil; aviso de funcionamiento ante COFEPRIS por alimentos, suplementos y medicamentos de venta libre; licencia para vender alcohol en envase cerrado, con sus horarios; alta de la sucursal ante el SAT; IMSS del personal; y prácticas de higiene según la NOM-251. Para operar de noche hay que revisar los horarios que permite el uso de suelo.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Cuatro decisiones antes de buscar local</h2>
+<div class="dec">
+<div><b>Los 42 productos por kilo</b>Recomiendo presentaciones fijas para arrancar, como la bolsa de 1 kg o la charola de 500 g. Así el cobro no se ajusta después del pago, el surtido es más rápido y un robot puede tomarlos igual que cualquier otro producto. La otra opción es pesar y cobrar el peso real.</div>
+<div><b>Terreno con dos accesos</b>El recibo y el carril de autos entran por atrás y las motos salen por el frente. Si el terreno tiene un solo frente, el carril da la vuelta por el patio y el recibo solo puede hacerse de madrugada.</div>
+<div><b>Motos eléctricas o de gasolina</b>La tubería ya queda para 10 contactos. Si son eléctricas desde el inicio, se instalan los contactos o un gabinete para cambiar baterías.</div>
+<div><b>Alcohol y farmacia desde el primer día</b>Son 96 productos que requieren permisos propios. Se puede abrir sin ellos y prender esas vitrinas cuando lleguen los permisos.</div>
+</div>
+<details><summary>Supuestos de capacidad</summary>
+<p>Ruta del surtidor de unos 65 m (1 minuto caminando) más 20 artículos a 6 segundos cada uno: unos 4 minutos por pedido. Con 3 surtidores juntando 2 pedidos por carrito salen unos 40 pedidos por hora. La salida aguanta unos 20 pedidos por hora con 10 motos a 2 viajes por hora, y 4 o 5 más con los autos. El límite son los repartidores, no la bodega. Para cumplir los 30 minutos (4 de surtido, 2 de salida y hasta 20 de camino), cada bodega cubre un radio de 3 a 4 km. Con robots el surtido baja y la bodega trabaja de noche, pero el radio lo sigue marcando el camino.</p>
+</details>
+</div></section>
+
+<script>
+{
+const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; /* RLR */
+const Z={
+recibo:["Recibo","31 m²","Temperatura ambiente","Cortina de 3 m hacia el andén trasero, mesa de revisión, báscula de piso y lugar para 2 tarimas. Aquí cada producto pasa de la caja del proveedor a su contenedor estándar. También es el cruce de arriba de los pasillos. Con robots, es la zona de personas: aquí termina su reja."],
+fyv:["Frutas y verduras","13 m²","10–12 °C","81 productos en cajas inclinadas sobre tres paredes. Es la antecámara: de aquí se pasa, por dentro, a llenar la cámara refrigerada."],
+seco:["Anaqueles secos","80 m² con el cruce","20–25 °C con clima","40 módulos en 4 filas (A, B–C, D–E, F–G) y 3 pasillos de 1.2 m, con unos 900 contenedores. Pasillo 1: hogar y limpieza. Pasillo 2: cuidado personal, farmacia con llave, alcohol en jaula y dulces. Pasillo 3: despensa. En el cruce de abajo, 4 lugares de carga. Con robots, estas mismas filas se vuelven racks de hasta 5 m o un cubo de contenedores."],
+"frio-p":["Pasillo frío","22 m²","20–25 °C","1.6 m de ancho para abrir las puertas. De un lado, 18 puertas de cristal; del otro, la fila G: bebidas, frutos secos y pan, que es lo frágil y va arriba de la bolsa."],
+camara:["Cámara refrigerada","43 m²","2–4 °C","15 puertas. 1–2: bebidas frías. 3–4: leche, yogur y crema. 5–6: quesos. 7: salchichonería. 8–10: carnes y aves, crudas abajo. 11: pescado. 12–13: comida lista y del día. 14: frutas y verduras delicadas. 15: huevo, masa y tofu. Piso a ras para que entre un robot."],
+cong:["Congelación","9 m²","−18 a −22 °C","3 puertas, al final del recorrido. Se entra a llenarla desde la cámara refrigerada."],
+bultos:["Bultos","9.5 m²","Ambiente","36 productos pesados en tarimas bajas: es lo primero que se surte para que quede abajo. Está abierto al puerto de salida, así los garrafones salen directo a los autos. Lo químico (cloro, detergente) va en una tarima aparte."],
+salida:["Cierre","10 m²","Ambiente","Mesa para revisar y sellar en bolsa estándar, básculas, impresora de etiquetas, arcón de hielo, carritos y un lavamanos. De aquí pasa todo al puerto de salida."],
+puerto:["Puerto de salida","18 m²","Ambiente","Al frente, 16 casilleros con chapa electrónica y un refrigerador pasa-a-través para las motos. Al costado, la ventanilla de autoservicio para los autos. Hoy lo llena una persona; después, un brazo robot en el centro llena casilleros y pasa bolsas por la ventanilla a la cajuela."],
+banop:["Baño del personal","4.4 m²","","Se entra desde el cierre. Comparte pared de tubería con el baño de los repartidores."],
+banor:["Baño de repartidores","4.4 m²","","Se entra desde afuera, bajo el techo de las motos. Lavabo y, de preferencia, regadera."],
+personal:["Personal y encargado","11 m²","","Lockers, mesa para comer, escritorio del encargado con las pantallas y cuarto de aseo. Tiene puerta al pasillo frío; con robots, es la entrada del técnico a la zona de producto."],
+estacion:["Estación de repartidores","12 m²","Con aire acondicionado","Bancas para 10, bebedero, contactos para cargar, casilleros, microondas y una pantalla con la fila de pedidos. Puerta directa a las motos."]
+};
+const panel=document.getElementById('panel'),svg=document.getElementById('svg'),bH=document.getElementById('vHoy'),bR=document.getElementById('vRob');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ver(id){const z=Z[id];if(!z)return;document.querySelectorAll('.plano .z').forEach(r=>r.classList.toggle('on',r.dataset.z===id));
+panel.innerHTML='<div><b>'+esc(z[0])+'</b><div class="m">'+esc(z[1])+(z[2]?' · '+esc(z[2]):'')+'</div></div><div>'+esc(z[3])+'</div>';
+try{localStorage.setItem('bodega100030.zona',id)}catch(e){}}
+function vista(r){svg.classList.toggle('r',r);bH.setAttribute('aria-pressed',String(!r));bR.setAttribute('aria-pressed',String(r));try{localStorage.setItem('bodega100030.vista',r?'r':'h')}catch(e){}}
+bH.addEventListener('click',()=>vista(false));bR.addEventListener('click',()=>vista(true));
+document.querySelectorAll('.plano .z').forEach(r=>{r.setAttribute('tabindex','0');r.setAttribute('role','button');r.setAttribute('aria-label',(Z[r.dataset.z]||[''])[0]);
+r.addEventListener('click',()=>ver(r.dataset.z));r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ver(r.dataset.z)}})});
+let ini='puerto',v='h';try{ini=localStorage.getItem('bodega100030.zona')||ini;v=localStorage.getItem('bodega100030.vista')||v}catch(e){}
+ver(Z[ini]?ini:'puerto');vista(v==='r');
+}
+</script>
+<!-- Fin · Ricardo López Reyero · RLR -->
+</body>
+</html>

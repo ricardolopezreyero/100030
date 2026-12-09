@@ -4,6 +4,8 @@
 
 <!-- RLR · Ricardo López Reyero -->
 
+**Bodega: plano y necesidades** → [docs/bodega/index.html](docs/bodega/index.html) · [página publicada](https://claude.ai/artifact/WT7DHjZ6UeZkkio7SqjsJV)
+
 Un súper de **exactamente 1,000 productos**: los de más rotación en casa, de muy buenas marcas, siempre en las mismas presentaciones y a muy buenos precios. Entras, dictas lo que necesitas y llega en 30 minutos.
 
 ## Qué hace
@@ -26,11 +28,16 @@ Un súper de **exactamente 1,000 productos**: los de más rotación en casa, de 
 | Productos y precios | `herramientas/catalogo.py` → `npm run catalogo` (regenera `publico/catalogo.json` y `datos/catalogo-1000.csv`) |
 | Marcas | columna `marca` del catálogo (hoy vacía) |
 | Fotos | cada tarjeta espera `/fotos/<id>.jpg` de 1000 × 1000 (una sola foto por producto) |
+| Bodega: zona, ubicación fija («3-E-07-2», «R-08-3»), contenedor, medidas (cm) y peso (g) de cada producto | `herramientas/catalogo.py` (`zona_de`) y columnas del CSV; hoy solo la zona está llena |
 | Listas inteligentes, complementos | `LISTAS_CASA` y `COMPLEMENTOS` en `publico/app.js` |
 
 ## Cobro (pendiente)
 
 El pago es de demostración. El punto de integración está marcado en `crearPedido()` de `publico/app.js`: ahí se pedirá la liga de pago a **Cobro SuperLeads** (motor **Orkesta Pay**) y el pedido se creará al confirmarse el pago.
+
+## Bodega (personas hoy, robots 24 h después)
+
+Cada producto ya trae su **zona** (bultos, limpieza, seco, farmacia, alcohol, frutas y verduras, frío, congelado) y los campos vacíos de **ubicación fija, contenedor, medidas y peso**, para llenarlos al montar la bodega sin migrar nada. Cada pedido guarda su **lista de surtido** en el orden del recorrido: bultos → pasillos → frutas y verduras → frío → congelado; dentro de cada zona, por ubicación cuando exista.
 
 ## Piezas
 
