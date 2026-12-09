@@ -347,7 +347,10 @@ function marcarChip(id) {
 }
 // El chip del pasillo que se ve se ilumina solo
 let ultimoChip = null;
-const espia = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && !$("#vistaInicio").hidden) { const id = e.target.dataset.pas; if (id !== ultimoChip) { ultimoChip = id; marcarChip(id); } } }, { rootMargin: "-45% 0px -50% 0px" });
+const espia = new IntersectionObserver((es) => {
+  // RLR · hasta arriba la barra de pasillos se queda quieta: así se ve completa al entrar
+  if (scrollY < 150) { if (ultimoChip) { ultimoChip = null; marcarChip(null); $("#chips").scrollTo({ left: 0, behavior: "smooth" }); } return; }
+  for (const e of es) if (e.isIntersecting && !$("#vistaInicio").hidden) { const id = e.target.dataset.pas; if (id !== ultimoChip) { ultimoChip = id; marcarChip(id); } } }, { rootMargin: "-45% 0px -50% 0px" });
 
 // ───────────────────────── RLR · «¿Se te olvidó?»: complementos, lo de siempre y lo que nunca falta
 const COMPLEMENTOS = [
