@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="100030: mil productos, en tu casa en 30 minutos">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/app.css?v=5">
+<link rel="stylesheet" href="/app.css?v=6">
 </head>
 <body>
 <header class="tcab" id="cab">
@@ -84,7 +84,7 @@
     <section id="vistaBusca" hidden>
       <div class="dictado" id="dictadoBloque" hidden></div>
       <h2 class="tit" id="buscaTit"></h2>
-      <div class="rejilla" id="buscaRes"></div>
+      <div id="buscaRes"></div>
     </section>
   </div>
   <aside class="lateral" id="lateral" aria-label="Tu carrito"></aside>
@@ -107,12 +107,25 @@
 <div class="instalar" id="instalar" hidden></div>
 
 <footer class="pie">
-  <p><b>100030</b> · Mil productos, en tu casa en 30 minutos. Muy buenas marcas, siempre las mismas presentaciones, a muy buenos precios.</p>
-  <p>Hoy entregamos en <span id="pieCiudades">Torreón, Gómez Palacio y Lerdo</span>. Precios en pesos mexicanos con IVA incluido.</p>
-  <p class="chico"><a href="/porque">Nuestro porqué</a> · Un servicio de CapitalTorreon · <a href="/trabaja/">Trabaja con nosotros</a> · Fotos representativas con licencia libre · <a href="/creditos.html">Créditos de fotos</a></p>
+  <div class="pieCaja">
+    <div class="pieMarca">
+      <span class="logo"><b>1000</b><i>30</i></span>
+      <p>Mil productos, en tu casa en 30 minutos. Muy buenas marcas, siempre las mismas presentaciones, a muy buenos precios.</p>
+    </div>
+    <dl class="pieDatos">
+      <div><dt>Hoy entregamos en</dt><dd id="pieCiudades">Torreón, Gómez Palacio y Lerdo</dd></div>
+      <div><dt>Precios</dt><dd>En pesos mexicanos, con IVA incluido</dd></div>
+    </dl>
+    <nav class="pieLigas" aria-label="Más de 100030">
+      <a href="/porque">Nuestro porqué</a>
+      <a href="/trabaja/">Trabaja con nosotros</a>
+      <a href="/creditos.html">Créditos de fotos</a>
+    </nav>
+  </div>
+  <p class="pieFirma">Un servicio de CapitalTorreon · Fotos representativas con licencia libre</p>
 </footer>
 
-<script src="/app.js?v=6" defer></script>
+<script src="/app.js?v=7" defer></script>
 <script src="https://login.capitaltorreon.com/login.js" data-prefs="c30_carrito,c30_dirs,c30_fact,c30_listas,c30_pedidos,c30_ajustes,c30_ref" defer></script>
 </body>
 </html>

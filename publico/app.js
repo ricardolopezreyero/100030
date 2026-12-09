@@ -286,7 +286,18 @@ function anotarFalta(o, textos) {
   faltaPend[o] = textos; clearTimeout(faltaT);
   faltaT = setTimeout(() => { for (const [k, t] of Object.entries(faltaPend)) { if (t.length) fetch("/api/falta", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ o: k, t }), keepalive: true }).catch(() => {}); delete faltaPend[k]; } }, 2500);
 }
-let dictado = null; // { oido, lineas: [{dijo, cands, sel, q, on}] }
+let dictado = null;
+// RLR · Resultados agrupados por pasillo: cada grupo con su etiqueta (🍎 Frutas · 2) para que no salga todo revuelto
+// («plat» → plátanos en Frutas, platos en Papel y desechables). Arriba, las etiquetas de los pasillos encontrados;
+// y en la barra de pasillos se marcan los que tienen resultados.
+function pintarResultados(ps, agrupar = true) {
+  const g = new Map(); ps.forEach((p) => { if (!g.has(p.pas)) g.set(p.pas, []); g.get(p.pas).push(p); });
+  marcarPasillosCon(agrupar ? [...g.keys()] : []);
+  if (!agrupar || !ps.length) { $("#buscaRes").innerHTML = `<div class="rejilla">${ps.map(tarjeta).join("")}</div>`; return; }
+  $("#buscaRes").innerHTML = (g.size < 2 ? "" : `<nav class="pasHay" aria-label="Pasillos con resultados">${[...g].map(([id, xs]) => `<button class="pasHayB" data-a="aGrupo" data-pas="${id}"><span>${PAS[id]?.ic || ""}</span>${esc(PAS[id]?.c || "")}<b>${xs.length}</b></button>`).join("")}</nav>`) +
+    [...g].map(([id, xs]) => `<section class="grupoBusca" id="grupo-${id}"><h3 class="etqPas"><span>${PAS[id]?.ic || ""}</span>${esc(PAS[id]?.n || "")}<small>${xs.length}</small></h3><div class="rejilla">${xs.map(tarjeta).join("")}</div></section>`).join("");
+}
+function marcarPasillosCon(ids) { const s = new Set(ids.map(String)); $$("#chips .chip[data-pas]").forEach((c) => c.classList.toggle("hay", s.has(c.dataset.pas))); } // { oido, lineas: [{dijo, cands, sel, q, on}] }
 function alBuscar() {
   const t = $("#q").value.trim();
   $("#qLimpiar").hidden = !t;
@@ -298,7 +309,7 @@ function alBuscar() {
   if (trozos.length < 2) anotarFalta("busca", res.length ? [] : [t]);
   $("#vistaInicio").hidden = true; $("#vistaBusca").hidden = false;
   $("#buscaTit").innerHTML = res2.length ? `${res2.length} ${res2.length === 1 ? "producto" : "productos"} <small>para «${esc(trozos.length >= 2 ? trozos[trozos.length - 1] : t)}»</small>` : `No lo tenemos <small>Manejamos 1,000 productos; prueba con otra palabra o mira los pasillos.</small>`;
-  $("#buscaRes").innerHTML = res2.map(tarjeta).join("");
+  pintarResultados(res2);
   marcarChip(null);
 }
 function prepararDictado(texto, porVoz) {
@@ -343,13 +354,13 @@ function dictar() {
   setTimeout(() => { $("#q").placeholder = "Busca o dicta tu lista: «2 kilos de plátano, leche y huevo»"; }, 9000);
 }
 
-function mostrarInicio() { $("#vistaInicio").hidden = false; $("#vistaBusca").hidden = true; $("#dictadoBloque").hidden = true; pintarBienvenida(); }
+function mostrarInicio() { marcarPasillosCon([]); $("#vistaInicio").hidden = false; $("#vistaBusca").hidden = true; $("#dictadoBloque").hidden = true; pintarBienvenida(); }
 function verNuncaFalta() {
   $("#q").value = ""; $("#qLimpiar").hidden = true; dictado = null; $("#dictadoBloque").hidden = true;
   $("#vistaInicio").hidden = true; $("#vistaBusca").hidden = false;
   const r = CAT.filter((p) => p.b & 1);
   $("#buscaTit").innerHTML = `⭐ Lo que nunca falta <small>${r.length} productos de alta rotación, en orden de pasillo</small>`;
-  $("#buscaRes").innerHTML = r.map(tarjeta).join(""); marcarChip("nunca"); window.scrollTo({ top: 0 });
+  pintarResultados(r, false); marcarChip("nunca"); window.scrollTo({ top: 0 });
 }
 function irPasillo(id) {
   if ($("#vistaInicio").hidden) { $("#q").value = ""; $("#qLimpiar").hidden = true; mostrarInicio(); }
@@ -830,6 +841,7 @@ document.addEventListener("click", async (e) => {
     case "menos": sumar(id, -1); break;
     case "nunca": verNuncaFalta(); break;
     case "pasillo": irPasillo(b.dataset.pas); break;
+    case "aGrupo": $("#grupo-" + b.dataset.pas)?.scrollIntoView({ behavior: "smooth", block: "start" }); break;
     case "lista": abrirLista(b.dataset.lista); break;
     case "nuevaLista": if (lineas().length) guardarComoLista(lineas().map(({ p, q }) => [p.id, q])); else { $("#q").focus(); avisar("Dicta o escribe tu lista separada por comas y luego toca «Guardar como lista»."); } break;
     case "lOn": listaAbierta.items[i][2] = b.checked; pintarLista(); break;

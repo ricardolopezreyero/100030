@@ -223,8 +223,28 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .aviso button{color:var(--ac);font-weight:800}
 @media (min-width:1100px){.aviso{bottom:24px}}
 .instalar{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;background:var(--carta);border:1px solid var(--borde);border-radius:14px;padding:8px 12px;font-size:13.5px;box-shadow:var(--sombra);display:flex;gap:8px;align-items:center}
-.pie{max-width:1440px;margin:0 auto;padding:10px 16px 140px;color:var(--su);font-size:14px}
-.pie .chico{font-size:13px;color:var(--te)}
+.pie{max-width:1440px;margin:0 auto;padding:28px 16px 140px;color:var(--su);font-size:14px}
+.pieCaja{background:var(--carta);border:1px solid var(--borde);border-radius:18px;padding:22px;display:grid;gap:20px}
+@media (min-width:900px){.pieCaja{grid-template-columns:1.4fr 1fr auto;align-items:center;padding:26px 30px}}
+.pieMarca p{margin:10px 0 0;line-height:1.5;max-width:46ch;color:var(--su)}
+.pieDatos{margin:0;display:grid;gap:12px}
+.pieDatos dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--te);font-weight:600}
+.pieDatos dd{margin:2px 0 0;font-weight:700;color:var(--tx)}
+.pieLigas{display:flex;flex-wrap:wrap;gap:8px}
+@media (min-width:900px){.pieLigas{flex-direction:column;align-items:stretch}}
+.pieLigas a{display:block;padding:9px 14px;border:1px solid var(--borde);border-radius:999px;text-decoration:none;color:var(--tx);font-weight:600;font-size:14px;text-align:center;background:var(--carta2)}
+.pieLigas a:hover,.pieLigas a:focus-visible{border-color:var(--ac);color:var(--ac-os);background:var(--ac-suave)}
+.pieFirma{text-align:center;font-size:12.5px;color:var(--te);margin:14px 0 0}
+/* RLR · búsqueda agrupada por pasillo */
+.pasHay{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+.pasHayB{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--borde);background:var(--carta);font-size:14px;font-weight:600;color:var(--tx);cursor:pointer}
+.pasHayB b{font-size:12px;font-weight:700;background:var(--ac-suave);color:var(--ac-os);border-radius:999px;padding:1px 7px}
+.pasHayB:hover,.pasHayB:focus-visible{border-color:var(--ac)}
+.grupoBusca{scroll-margin-top:150px}
+.etqPas{display:flex;align-items:center;gap:8px;font-size:16px;margin:20px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--borde)}
+.etqPas span{font-size:19px}
+.etqPas small{font-size:12.5px;font-weight:600;color:var(--te)}
+.chip.hay{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 @media (min-width:1100px){.pie{padding-bottom:40px}}
 @media (max-width:700px){
   .lema{display:none}
