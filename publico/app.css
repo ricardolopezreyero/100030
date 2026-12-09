@@ -299,7 +299,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* RLR · arranque limpio: sin anuncio arriba, compartir discreto */
 .bienvenida:empty{display:none}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (hover:hover) and (pointer:fine){.compartirArt{opacity:0;transition:opacity .15s}.art:hover .compartirArt,.compartirArt:focus-visible{opacity:1}}
+@media (hover:hover) and (pointer:fine){.compartirArt{opacity:0;transition:opacity .15s}.art:hover .compartirArt,.art:focus-within .compartirArt,.compartirArt:focus-visible{opacity:1}}
 @media (hover:none){.compartirArt{width:30px;height:30px;top:6px;right:6px;box-shadow:none;background:rgba(255,255,255,.85)}}
 .bienvenida:empty~h2.tit:first-of-type{margin-top:6px}
 .lista{min-height:0}
