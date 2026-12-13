@@ -62,3 +62,7 @@ Pregunta de Ricardo: ¿hay una mejor forma de acomodar los 1,000 productos para 
 - `herramientas/catalogo.py`: `ORDEN_VISTA` y orden por rotación; el CSV trae «Rotación estimada» y «Hora fuerte».
 - `publico/app.js`: `masPedido()`, chip y pasillo «Lo más pedido», `anotarFalta()`.
 - `src/index.js`: `/api/falta` (POST anota, GET solo la casa) y `Registro.falta/faltas`; `src/listafoto.js` anota lo que la foto no encontró.
+
+## Auditoría externa · GPT Astra 6.3 (12-dic-2026)
+
+Ver `docs/auditoria-astra-2026-12-12.md`: 142 productos cambiados (cola de vitaminas, ferretería, deporte, jardín y gourmet → huevo, lácteos, salchichonería, refrescos, toallas femeninas, pañales, mascotas, botanas), 711 marcas y el surtido con la fila G al regreso de frutas y verduras.

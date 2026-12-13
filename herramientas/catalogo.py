@@ -109,6 +109,15 @@ ORDEN_VISTA = ["Frutas","Verduras y hortalizas","Hierbas frescas y chiles","Pan 
 # Dentro de cada pasillo se ve primero lo que más rota. Cuando haya pedidos reales, se reemplaza con lo real.
 ROT = json.load(open(os.path.join(RAIZ, "datos/rotacion.json"))) if os.path.exists(os.path.join(RAIZ, "datos/rotacion.json")) else {}
 
+# RLR · Cambios de surtido: el producto nuevo toma el número (id) del que sale, así ningún otro número se mueve
+# (fotos, ligas compartidas, carritos y pedidos dependen de ellos). datos/cambios.json → {"<id>": {pasillo, producto,
+# presentacion, precio, nunca_falta, marca, sale, razon}}. La rotación estimada del nuevo va en datos/rotacion.json.
+_cam = os.path.join(RAIZ, "datos/cambios.json")
+CAMBIOS = json.load(open(_cam, encoding="utf-8")) if os.path.exists(_cam) else {}
+# Marca más vendida en México para cada id (la gente busca y dicta por marca). datos/marcas.json → {"<id>": "Marca"}
+_mar = os.path.join(RAIZ, "datos/marcas.json")
+MARCAS = json.load(open(_mar, encoding="utf-8")) if os.path.exists(_mar) else {}
+
 # RLR · Bodega (lista para personas hoy y robots 24 h después): cada producto tiene una zona; la ubicación fija
 # («3-E-07-2», «R-08-3»), el contenedor, las medidas (cm) y el peso (g) quedan como campos para llenarse al montar
 # la bodega, sin migrar nada. Orden de surtido: bultos → seco (pasillos) → frutas y verduras → frío → congelado.
@@ -122,7 +131,7 @@ def zona_de(pas, n, pr):
     if pas == "Congelados" or n.startswith("Hielo"): return "congelado"
     if BULTO.search(pr): return "bultos"
     if pas == "Vinos, cervezas y licores" and re.search(r"sin alcohol|Clamato|Sangrita|Agua quina", n): return "seco"
-    if pas == "Pescados y mariscos" and re.search(r"lata|Anchoas", n + " " + pr): return "seco"
+    if pas == "Pescados y mariscos" and re.search(r"lata|sobre|Anchoas", n + " " + pr): return "seco"
     if pas == "Hierbas frescas y chiles" and " seco" in n: return "seco"
     if pas in ("Agua y bebidas", "Desayuno", "Leguminosas", "Salsas, aderezos y condimentos", "Enlatados y conservas") and re.search(r"del día|recién exprimido|Kombucha|frío listo|Hummus|Tofu|Tempeh|Kéfir|Salsa (verde|roja) lista|Pico de gallo|Guacamole|Salsa casera|Pesto|Kimchi|Chucrut|Colágeno hidrolizado$", n): return "frio" if "Colágeno" not in n else "seco"
     if pas == "Leguminosas" and n.startswith("Edamame"): return "congelado"
@@ -148,20 +157,25 @@ def main():
     for i, (pas, n, pr, nf, lo, cm, precio) in enumerate(NUEVOS):
         prods.append(dict(pas=pas, n=n, pr=pr, f=nf == "Sí", l=lo == "Sí", m=cm == "Sí", p=precio, o=2000 + i))
     assert len(prods) == 1000, len(prods)
+    # Dentro de cada pasillo: lo que nunca debe faltar primero, luego el orden original (así nacieron los ids 1–1000)
+    prods.sort(key=lambda x: (ORDEN.index(x["pas"]), not x["f"], x["o"]))
+    # Cambios de surtido: el nuevo ocupa el lugar (id) del que sale
+    for k, c in CAMBIOS.items():
+        i = int(k) - 1
+        assert prods[i]["n"] == c["sale"], ("el id no coincide con lo que sale", k, prods[i]["n"], c["sale"])
+        assert c["pasillo"] in ORDEN, ("pasillo desconocido", c)
+        prods[i] = dict(pas=c["pasillo"], n=c["producto"], pr=c["presentacion"], f=bool(c.get("nunca_falta")), l=False, m=False, p=int(c["precio"]), o=prods[i]["o"])
     nombres = [(x["n"], x["pr"]) for x in prods]
     assert len(set(nombres)) == 1000, "hay repetidos"
-    # Dentro de cada pasillo: lo que nunca debe faltar primero, luego el orden original
-    prods.sort(key=lambda x: (ORDEN.index(x["pas"]), not x["f"], x["o"]))
-    salida, pasillos = [], []
+    salida = []
+    pasillos = [{"id": j, "n": n, "c": CORTO.get(n, n), "ic": IC[n]} for j, n in enumerate(ORDEN)]
     for i, x in enumerate(prods, 1):
-        if x["pas"] not in [p["n"] for p in pasillos]:
-            pasillos.append({"id": len(pasillos), "n": x["pas"], "c": CORTO.get(x["pas"], x["pas"]), "ic": IC[x["pas"]]})
-        pid = next(p["id"] for p in pasillos if p["n"] == x["pas"])
+        pid = ORDEN.index(x["pas"])
         # unidad: kg se vende por kilo (medios kilos); lo demás por pieza
         porkg = x["pr"] == "kg"
         # marca, zona, ubicación fija, contenedor, medidas [largo, ancho, alto] en cm, peso en g (vacíos hasta montar la bodega)
         r = ROT.get(str(i), {})
-        salida.append([i, x["n"], x["pr"], pid, x["p"], (1 if x["f"] else 0) | (2 if x["l"] else 0) | (4 if x["m"] else 0) | (8 if porkg else 0), "", zona_de(x["pas"], x["n"], x["pr"]), "", "", None, None, r.get("f", 0), r.get("h", "c")])
+        salida.append([i, x["n"], x["pr"], pid, x["p"], (1 if x["f"] else 0) | (2 if x["l"] else 0) | (4 if x["m"] else 0) | (8 if porkg else 0), MARCAS.get(str(i), ""), zona_de(x["pas"], x["n"], x["pr"]), "", "", None, None, r.get("f", 0), r.get("h", "c")])
     assert len(salida) == 1000 and all(isinstance(s[4], int) and s[4] > 0 for s in salida)
     # Cómo se ve: pasillos en ORDEN_VISTA y, dentro de cada uno, lo que más rota primero (lo que nunca falta desempata)
     orden = [next(p["id"] for p in pasillos if p["n"] == n) for n in ORDEN_VISTA]

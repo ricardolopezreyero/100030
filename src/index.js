@@ -81,12 +81,16 @@ const ORDEN_PASILLO = [
 ];
 const rangoPasillo = (id) => { const i = ORDEN_PASILLO.indexOf(id); return i < 0 ? 100 + id : i; };
 const rangoZona = (z) => ORDEN_ZONA[z] ?? 1;
+// Auditoría GPT Astra 6.3 (12-dic-2026): la fila G (bebidas, bebidas vegetales, frutos secos, pan) está frente al frío,
+// así que se recoge al volver de frutas y verduras y no a mitad del zigzag (en la ruta de ejemplo de Astra, de 92.8 a 74.6 m).
+const FILA_G = new Set([5, 20, 22, 3]);
+const rango = (x) => (x.zona === "seco" && !x.ubicacion && FILA_G.has(x.pasillo) ? 2.5 : rangoZona(x.zona));
 let CATALOGO = null;
 async function catalogo(env, u) { if (!CATALOGO) { const r = await env.ASSETS.fetch(new Request(new URL("/catalogo.json", u))); const j = await r.json(); CATALOGO = new Map(j.p.map((x) => [x[0], x])); } return CATALOGO; }
 export function listaDeSurtido(items, cat) {
   const cmp = new Intl.Collator("es", { numeric: true }).compare;
   return items.map(([id, q]) => { const x = cat.get(Number(id)) || []; return { id: Number(id), q, n: x[1] || "", pr: x[2] || "", pasillo: x[3] ?? 99, zona: x[7] || "seco", ubicacion: x[8] || "", contenedor: x[9] || "", peso_g: x[11] ?? null }; })
-    .sort((a, b) => (rangoZona(a.zona) - rangoZona(b.zona)) || (a.ubicacion && b.ubicacion ? cmp(a.ubicacion, b.ubicacion) : (a.ubicacion ? -1 : b.ubicacion ? 1 : 0)) || (rangoPasillo(a.pasillo) - rangoPasillo(b.pasillo)) || (a.id - b.id));
+    .sort((a, b) => (rango(a) - rango(b)) || (a.ubicacion && b.ubicacion ? cmp(a.ubicacion, b.ubicacion) : (a.ubicacion ? -1 : b.ubicacion ? 1 : 0)) || (rangoPasillo(a.pasillo) - rangoPasillo(b.pasillo)) || (a.id - b.id));
 }
 // RLR · Motor: la cuota de entrega se calcula aquí con los precios del catálogo (no con lo que mande el navegador)
 const horaClave = (t) => new Date(t).toISOString().slice(0, 13);
