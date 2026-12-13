@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!-- RLR · 100030 · Monterrey en 30 minutos · CapitalTorreon · Ricardo López Reyero -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monterrey en 30 minutos · 100030</title>
+<meta name="description" content="Dónde van las bodegas de 100030 en Monterrey para llegar en 30 minutos a toda la ciudad, y por qué la primera abre en San Pedro.">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="canonical" href="https://100030.capitaltorreon.com/monterrey/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="100030 · CapitalTorreon">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Monterrey en 30 minutos · 100030">
+<meta property="og:description" content="Las bodegas que necesita Monterrey para llegar en 30 minutos a toda la ciudad, y por qué la primera abre en San Pedro.">
+<meta property="og:url" content="https://100030.capitaltorreon.com/monterrey/">
+<meta property="og:image" content="https://100030.capitaltorreon.com/og-monterrey.jpg?v=1">
+<meta property="og:image:secure_url" content="https://100030.capitaltorreon.com/og-monterrey.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mapa de Monterrey con las zonas de cada bodega de 100030">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/monterrey/leaflet.css?v=1.9.4">
+<style>
+:root{--tx:#15171c;--su:#3f4551;--te:#5d6470;--ac:#f7931a;--ac-tx:#1a1203;--ac-os:#b35f00;--borde:#e3e6eb;--bg:#f4f5f7;--tam:1}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tx);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.envol{width:100%;max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+header{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.96);border-bottom:1px solid var(--borde)}
+header .envol{display:flex;align-items:center;gap:14px;min-height:64px;max-width:none}
+.logo{display:inline-flex;align-items:baseline;gap:3px;text-decoration:none;color:var(--tx);font-weight:900;font-size:24px;letter-spacing:-.05em}
+.logo i{font-style:normal;background:var(--ac);color:var(--ac-tx);border-radius:8px;padding:0 6px 2px}
+.logo small{font-size:15px;font-weight:700;letter-spacing:0;color:var(--te);margin-left:8px}
+.esp{flex:1}
+.tam{display:inline-flex;border:1px solid var(--borde);border-radius:10px;overflow:hidden}
+.tam button{border:0;background:#fff;font:700 15px/1 inherit;padding:9px 11px;cursor:pointer;color:var(--tx)}
+.tam button+button{border-left:1px solid var(--borde)}
+a.volver{color:var(--tx);font-size:15.5px;font-weight:700;text-decoration:none;background:var(--ac);padding:9px 14px;border-radius:10px}
+.zoomable{zoom:var(--tam)}
+:focus-visible{outline:3px solid var(--ac-os);outline-offset:2px}
+
+.mapa-caja{display:grid;grid-template-columns:1fr 360px;height:min(82vh,820px);min-height:520px;border-bottom:1px solid var(--borde)}
+#mapa{height:100%;background:#eef1f4}
+.panel{overflow-y:auto;border-left:1px solid var(--borde);background:#fff;padding:18px 18px 24px}
+.panel h1{font-size:26px;line-height:1.1;letter-spacing:-.03em;margin:0 0 6px}
+.panel .sub{color:var(--su);font-size:15.5px;margin:0 0 14px}
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.cifras div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.cifras b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+.cifras span{font-size:13px;color:var(--su);font-weight:600}
+.filtro{display:flex;gap:4px;background:var(--bg);border-radius:11px;padding:4px;margin-bottom:12px}
+.filtro button{flex:1;border:0;background:transparent;font:700 14px/1 inherit;padding:9px 8px;border-radius:8px;cursor:pointer;color:var(--tx)}
+.filtro button[aria-pressed="true"]{background:var(--tx);color:#fff}
+ol.lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol.lista li button{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--borde);background:#fff;border-radius:12px;padding:9px 10px;cursor:pointer;font:inherit;color:inherit}
+ol.lista li button:hover{background:var(--bg)}
+ol.lista .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+ol.lista .nom{font-weight:700;font-size:15px;line-height:1.2}
+ol.lista .nom small{display:block;font-weight:600;color:var(--te);font-size:12.5px}
+ol.lista .pob{font-weight:700;font-size:13.5px;color:var(--su);white-space:nowrap}
+ol.lista li.primera button{border-color:#f0b25e;background:#fff8ef}
+.pin{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font:800 13px/1 Inter,system-ui,sans-serif}
+.pin.primera{width:44px;height:44px;font-size:17px;background:#f7931a!important;color:#1a1203;border-width:4px}
+.leaflet-tooltip.etq{font:700 13px/1.25 Inter,system-ui,sans-serif;border-radius:9px;padding:6px 9px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.leaflet-tooltip.etq small{display:block;font-weight:600;color:#5d6470}
+.leaflet-container{font-family:Inter,system-ui,sans-serif}
+.leaflet-tile-pane{filter:grayscale(1) brightness(1.06) contrast(.88)}
+.leyenda{font-size:13.5px;color:var(--su);margin:0 0 12px;display:flex;gap:14px;flex-wrap:wrap}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+
+section{padding:52px 0;border-bottom:1px solid var(--borde)}
+section:last-of-type{border-bottom:0}
+.eti{display:block;font-size:13.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac-os);margin:0 0 10px}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--su);max-width:780px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}
+.tarjetas div{border:1px solid var(--borde);border-radius:14px;padding:16px 18px}
+.tarjetas p{color:var(--su);font-size:15.5px;margin:0}
+.uno{background:var(--tx);color:#fff;border-radius:18px;padding:28px 30px}
+.uno h2{color:#fff}.uno p{color:#d7dbe2}.uno b{color:#fff}
+.uno .eti{color:#ffb35c}
+table{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--borde);vertical-align:top}
+th{font-size:13.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--te)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.tabla{overflow-x:auto}
+.nota{color:var(--te);font-size:14.5px;margin-top:12px}
+footer{background:var(--bg);padding:28px 0 36px;font-size:14.5px;color:var(--su)}
+footer a{color:var(--tx);font-weight:700}
+.og header,.og .panel{display:none!important}
+.og .mapa-caja{grid-template-columns:1fr;height:100vh;min-height:0;border:0}
+.og .leaflet-control-container .leaflet-top,.og .leaflet-control-zoom{display:none}
+.og-titulo{display:none}
+.og .og-titulo{display:block;position:absolute;z-index:900;left:34px;top:30px;background:rgba(255,255,255,.95);border-radius:18px;padding:20px 26px;box-shadow:0 8px 30px rgba(20,24,32,.15)}
+.og .og-titulo b{display:block;font-size:50px;letter-spacing:-.035em;line-height:1.05}
+.og .og-titulo span{display:block;font-size:24px;font-weight:600;color:var(--su);margin-top:6px}
+@media(max-width:900px){
+  .mapa-caja{grid-template-columns:1fr;height:auto;min-height:0}
+  #mapa{height:68vh;min-height:420px}
+  .panel{border-left:0;border-top:1px solid var(--borde)}
+  .logo small{display:none}
+}
+</style>
+<script>
+// RLR · A−/A+ (5 pasos) y modo tarjeta
+(function(){var p=[.9,1,1.12,1.25,1.45],k="c30_tam_mty",i=+(localStorage.getItem(k)||1);function a(){i=Math.max(0,Math.min(4,i));document.documentElement.style.setProperty("--tam",p[i]);localStorage.setItem(k,i)}a();window.__tam=function(d){i+=d;a()};if(/[?&]og=1/.test(location.search))document.documentElement.classList.add("og")})();
+</script>
+</head>
+<body>
+<header><div class="envol">
+<a class="logo" href="/" aria-label="100030, ir a la tienda">1000<i>30</i><small>Monterrey</small></a>
+<span class="esp"></span>
+<div class="tam" role="group" aria-label="Tamaño del texto"><button type="button" onclick="__tam(-1)" aria-label="Texto más chico">A−</button><button type="button" onclick="__tam(1)" aria-label="Texto más grande">A+</button></div>
+<a class="volver" href="/">Ir a la tienda</a>
+</div></header>
+
+<div class="mapa-caja">
+  <div id="mapa" role="img" aria-label="Mapa de Monterrey con la zona de cada bodega de 100030"><div class="og-titulo"><b>Monterrey en 30 minutos</b><span id="ogSub"></span></div></div>
+  <aside class="panel zoomable" aria-label="Bodegas de Monterrey">
+    <h1>Monterrey en 30 minutos</h1>
+    <p class="sub" id="sub">Cargando el mapa…</p>
+    <div class="cifras" id="cifras"></div>
+    <div class="filtro" role="group" aria-label="Qué mostrar">
+      <button type="button" id="verTodas" aria-pressed="true">Todas</button>
+      <button type="button" id="verPrimera" aria-pressed="false">La primera</button>
+    </div>
+    <p class="leyenda"><span><i style="background:#f7931a"></i>Zona 1, abre primero</span><span><i style="background:#8a919c;opacity:.5"></i>Fuera de 30 min</span></p>
+    <ol class="lista" id="lista"></ol>
+  </aside>
+</div>
+
+<main class="zoomable" id="texto">
+<section><div class="envol">
+  <div class="uno">
+    <span class="eti">La primera bodega</span>
+    <h2>Por qué abrimos primero en San Pedro</h2>
+    <p class="lead" style="color:#d7dbe2">Es donde más probablemente funcione desde el primer día: ahí vive y trabaja la gente que más valora su tiempo, y 100030 le resuelve el súper en 30 minutos, con buenos precios.</p>
+    <div class="tarjetas">
+      <div style="border-color:#394050"><h3 style="color:#fff">Pagan por comodidad</h3><p>San Pedro Garza García es de los municipios con mayor ingreso por hogar del país. Ahí pedir a domicilio ya es costumbre.</p></div>
+      <div style="border-color:#394050"><h3 style="color:#fff">El tiempo vale</h3><p>Corporativos de Valle Oriente, familias con agendas llenas. Ahorrarse una vuelta al súper es lo que más se agradece.</p></div>
+      <div style="border-color:#394050"><h3 style="color:#fff">Mucha gente cerca</h3><p>Desde la zona 1 se llega en 30 minutos a <b data-dato="z1">—</b> personas, también fuera de San Pedro.</p></div>
+      <div style="border-color:#394050"><h3 style="color:#fff">Si funciona aquí, se repite</h3><p>La misma <a href="/bodega/" style="color:#ffb35c">bodega de 268 m²</a> se copia en cada zona, en el orden del mapa.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="envol">
+  <span class="eti">Toda la ciudad</span>
+  <h2><span data-dato="n">—</span> bodegas para Monterrey</h2>
+  <p class="lead">Con todas abiertas, el súper llega en 30 minutos a <b data-dato="pct">—</b> de la zona metropolitana: <b data-dato="cub">—</b> personas. Cada zona es lo que su bodega alcanza más rápido que cualquier otra.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>#</th><th>Zona</th><th>También alcanza</th><th style="text-align:right">Personas</th></tr></thead>
+    <tbody id="tablaZonas"></tbody>
+  </table></div>
+  <p class="nota">El orden es el sugerido para abrir: primero San Pedro; después, cada bodega nueva es la que suma más gente que todavía no alcanzamos.</p>
+</div></section>
+
+<section><div class="envol">
+  <span class="eti">Lo prometido</span>
+  <h2>Cómo se cumplen los 30 minutos</h2>
+  <div class="tarjetas">
+    <div><h3>4 min</h3><p>Surtir el pedido en un solo recorrido por la bodega.</p></div>
+    <div><h3>3 min</h3><p>Cargarlo al repartidor en el paso de entrega y salir.</p></div>
+    <div><h3>23 min</h3><p>De camino, como máximo, aun con tráfico de hora pico.</p></div>
+  </div>
+  <p class="nota">Estimaciones. Cada zona incluye solo los lugares a 12 minutos o menos de su bodega por calle y sin tráfico, para dejar margen a la hora pico. El Cerro de la Silla, la Loma Larga, el Topo Chico y el Cerro de las Mitras parten la ciudad, por eso hay zonas que se ven cerca en el mapa pero tienen su propia bodega. Población por zona con datos de Kontur, que se basan en el censo.</p>
+</div></section>
+</main>
+
+<footer class="zoomable"><div class="envol"><a href="/">100030</a> · Un servicio de CapitalTorreon · <a href="/bodega/">La bodega</a> · <a href="/porque">Nuestro porqué</a></div></footer>
+
+<script src="/monterrey/leaflet.js?v=1.9.4"></script>
+<script src="/monterrey/mapa.js?v=1"></script>
+</body>
+</html>
