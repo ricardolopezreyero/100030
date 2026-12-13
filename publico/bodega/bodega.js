@@ -122,13 +122,12 @@ const ZONAS = [
   [15.2, 8.7, 2.4, 3.7, 0xbcd5ee], // congelado
   [13.6, 0, 8, 2.6, 0xffe4c2],     // cierre
   [14.8, 2.6, 2.8, 4.5, 0xe9dccb], // bultos
-  [17.6, 2.6, 4, 9.8, 0xe7e2f0],   // personal
 ];
 for (const [x, z, w, d, c] of ZONAS) piso(x, z, w, d, c, 0.012);
 
 // Muros bajos (corte) y muros altos opcionales
 const MURO = mat(0xfafaf8);
-const muros = [[-0.2, 0, 0.2, 3], [-0.2, 6, 0.2, 6.6], [0, 12.4, 21.6, 0.2], [21.6, 0, 0.2, 12.6], [-0.2, -0.2, 13.8, 0.2]];
+const muros = [[-0.2, 0, 0.2, 3], [-0.2, 6, 0.2, 6.6], [0, 12.4, 21.6, 0.2], [-0.2, -0.2, 13.8, 0.2]];
 for (const [x, z, w, d] of muros) caja(x, z, w, d, 1.1, MURO);
 const altos = new T.Group();
 const VIDRIO_MURO = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.2, depthWrite: false });
@@ -208,11 +207,157 @@ caja(14.2, 1.5, 7.0, 0.75, 0.92, 0xffffff);
 caja(18.2, 1.65, 0.4, 0.35, 0.22, 0x2b2f36, 0.92);
 caja(20.6, 1.6, 0.5, 0.5, 0.06, 0xf7931a, 0.92);
 caja(13.75, 2.75, 1.0, 0.7, 0.9, 0xe8f3fb);
-// Personal: lockers, mesa y pantalla de pedidos
-for (let i = 0; i < 6; i++) caja(21.0, 3.0 + i * 0.5, 0.45, 0.46, 1.8, 0x8d99ae);
-caja(18.4, 6.4, 1.6, 0.9, 0.75, 0xffffff); caja(18.1, 9.6, 1.8, 2.4, 0.05, 0xd4cfe2);
-caja(17.7, 3.2, 0.06, 1.2, 0.7, 0x15171c, 1.3);
-caja(17.6, 9.2, 4, 0.1, 2.2, 0xf4f1f8); caja(19.6, 9.3, 0.1, 3.1, 2.2, 0xf4f1f8);
+// ───────── Casa del equipo: 3 baños con regadera, vestidores, comedor, 2 cuartos de siesta y oficina
+// Baños y vestidores dentro (x 17.6–21.7); pasillo del equipo (x 21.8–23.2); anexo hacia la calle (x 23.2–27.8).
+// Puertas de 0.91 × 2.44 m (36 × 96 in, medida comercial); la del baño accesible de 1.07 m.
+caja(21.6, -0.2, 6.4, 12.8, 0.12, 0xf3f3f0, -0.12);
+for (const [x, z, w, d, c] of [
+  [17.6, 2.6, 4.1, 5.4, 0xdde8ee],  // baños
+  [17.6, 8.0, 4.1, 4.4, 0xece4d4],  // vestidores
+  [21.8, -0.1, 1.4, 12.5, 0xefe3cf], // pasillo del equipo
+  [23.2, -0.1, 4.6, 3.3, 0xe4e8ef], // oficina
+  [23.2, 3.2, 4.6, 5.0, 0xead6b8],  // comedor
+  [23.2, 8.2, 4.6, 4.2, 0xe2d8ec],  // siesta
+]) piso(x, z, w, d, c, 0.013);
+const MARCO_P = mat(0x4a505a, { roughness: 0.5 });
+const ALTO_P = 2.44, ANCHO_P = 0.91;
+function marcoPuerta(x, z, eje, a) {
+  const t = 0.06;
+  if (eje === "z") { caja(x - 0.06, z, 0.12, t, ALTO_P, MARCO_P); caja(x - 0.06, z + a - t, 0.12, t, ALTO_P, MARCO_P); caja(x - 0.06, z, 0.12, a, t, MARCO_P, ALTO_P); }
+  else { caja(x, z - 0.06, t, 0.12, ALTO_P, MARCO_P); caja(x + a - t, z - 0.06, t, 0.12, ALTO_P, MARCO_P); caja(x, z - 0.06, a, 0.12, t, MARCO_P, ALTO_P); }
+}
+// muro a lo largo de un eje con huecos de puerta: p = inicio o [inicio, ancho]
+function muro(eje, fijo, a0, a1, puertas = [], grueso = 0.1) {
+  let a = a0;
+  const tramo = (i, f) => { if (f - i < 0.01) return; eje === "z" ? caja(fijo - grueso / 2, i, grueso, f - i, 1.1, MURO) : caja(i, fijo - grueso / 2, f - i, grueso, 1.1, MURO); };
+  for (const q of puertas.map((q) => (Array.isArray(q) ? q : [q, ANCHO_P])).sort((m, n) => m[0] - n[0])) { tramo(a, q[0]); marcoPuerta(fijo, q[0], eje, q[1]); a = q[0] + q[1]; }
+  tramo(a, a1);
+}
+const VENTANA = new T.MeshStandardMaterial({ color: 0xa9d3f0, roughness: 0.1, transparent: true, opacity: 0.42, depthWrite: false });
+function ventana(eje, fijo, a0, a1, oscura = false) {
+  const m = oscura ? mat(0x3a3550) : VENTANA;
+  eje === "z" ? caja(fijo - 0.03, a0, 0.06, a1 - a0, 1.2, m, 1.1) : caja(a0, fijo - 0.03, a1 - a0, 0.06, 1.2, m, 1.1);
+}
+// muros
+muro("z", 17.6, 2.6, 12.4);                                       // contra el piso de la bodega
+muro("x", 2.6, 17.6, 21.7);                                       // contra el cierre
+muro("z", 21.7, 0, 12.4, [0.55, [2.95, 1.07], 5.0, 6.7, 8.5, 10.7]); // puertas al pasillo y al piso
+for (const z of [4.6, 6.3, 8.0, 10.2]) muro("x", z, 17.6, 21.7);
+muro("z", 23.2, 0, 12.4, [1.5, [4.3, 1.4], 8.6, 10.7]);
+for (const z of [3.2, 8.2, 10.3]) muro("x", z, 23.2, 27.8);
+muro("x", -0.1, 21.6, 28.0, [22.05], 0.2);                        // entrada del equipo
+muro("x", 12.5, 21.6, 28.0, [], 0.2);
+muro("z", 27.9, -0.1, 12.5, [], 0.2);
+ventana("x", -0.1, 23.5, 27.6); ventana("z", 27.9, 0.3, 2.9);     // oficina: ve las bahías y la calle
+ventana("z", 27.9, 3.6, 7.8);                                     // ventanal del comedor
+ventana("z", 27.9, 8.7, 9.8, true); ventana("z", 27.9, 10.8, 11.9, true); // siesta con blackout
+const altosEq = [[21.6, -0.2, 6.4, 0.2], [21.6, 12.4, 6.4, 0.2], [27.8, -0.2, 0.2, 12.8]];
+for (const [x, z, w, d] of altosEq) caja(x, z, w, d, 2.1, VIDRIO_MURO, 1.1, altos);
+caja(21.6, 0, 0.2, 12.6, 3.9, VIDRIO_MURO, 1.1, altos);
+const marcoEq = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(6.4, 3.2, 12.8)), new T.LineBasicMaterial({ color: 0x7d8696, transparent: true, opacity: 0.4 }));
+marcoEq.position.set(24.8, 1.6, 6.2);
+escena.add(marcoEq);
+// banqueta del equipo, separada del carril con bolardos
+caja(23.2, -1.2, 4.8, 0.95, 0.15, 0xd7d6d0);
+for (const bx of [23.6, 24.8, 26.0, 27.2]) cilindro(bx, -1.15, 0.09, 0.9, 0xf3c623);
+
+const BLANCO = mat(0xffffff, { roughness: 0.35 }), ACERO = mat(0xc3c8cf, { roughness: 0.3, metalness: 0.6 });
+const MADERA = mat(0xc49a6c), OSCURO = mat(0x2b2f36), ESPEJO = mat(0xd9ecf7, { roughness: 0.05, metalness: 0.8 });
+const LOSETA_R = mat(0xbfd3dd);
+function ganchos(x, z, eje, n = 2) { for (let i = 0; i < n; i++) eje === "z" ? caja(x, z + i * 0.18, 0.06, 0.04, 0.05, OSCURO, 1.62) : caja(x + i * 0.18, z, 0.04, 0.06, 0.05, OSCURO, 1.62); }
+// baño: de la puerta (x 21.7) hacia dentro: lavabo con repisa y espejo, excusado, regadera al fondo
+function bano(z0, z1, accesible) {
+  const zc = (z0 + z1) / 2;
+  piso(17.65, z0 + 0.05, 1.2, z1 - z0 - 0.1, LOSETA_R, 0.02);                     // regadera
+  caja(17.65, z0 + 0.05, 1.22, 0.04, 2.0, mat(0xcfe8f5, { transparent: true, opacity: 0.35, depthWrite: false }), 0, escena).position.z = z1 - 0.07;
+  cilindro(17.75, zc, 0.07, 0.03, ACERO, 2.0);
+  caja(17.66, zc - 0.25, 0.32, 0.5, 0.05, MADERA, 0.45);                            // banca plegable
+  caja(19.0, z0 + 0.12, 0.2, 0.42, 0.8, BLANCO); caja(19.2, z0 + 0.14, 0.62, 0.38, 0.42, BLANCO); // excusado
+  caja(20.4, z1 - 0.5, 0.6, 0.44, 0.12, BLANCO, 0.78);                              // lavabo
+  caja(20.4, z1 - 0.1, 0.6, 0.04, 0.85, ESPEJO, 1.05);                              // espejo
+  caja(20.4, z1 - 0.62, 0.6, 0.12, 0.03, MADERA, 1.02);                             // repisa para celular y llaves
+  cilindro(21.3, z1 - 0.3, 0.06, 0.25, OSCURO, 1.15);                               // jabón y toallas sin tocar
+  ganchos(21.6, z0 + 0.15, "z", 2);
+  if (accesible) {
+    caja(18.9, z0 + 0.05, 0.9, 0.04, 0.04, ACERO, 0.75); caja(18.95, z0 + 0.62, 0.04, 0.04, 0.04, ACERO, 0.75);
+    caja(18.85, z0 + 0.1, 0.04, 0.6, 0.04, ACERO, 0.95);
+    const giro = new T.Mesh(new T.RingGeometry(0.7, 0.75, 40), mat(0x5aa9e6));
+    giro.rotation.x = -Math.PI / 2; giro.position.set(20.0, 0.025, zc); escena.add(giro);
+    caja(19.5, z0 + 0.05, 0.1, 0.04, 0.1, mat(0xe63946, { emissive: 0xe63946, emissiveIntensity: 0.4 }), 0.6); // botón de llamada
+  }
+}
+bano(2.6, 4.6, true); bano(4.6, 6.3); bano(6.3, 8.0);
+// vestidores: un locker de cuerpo completo por persona, banca, ganchos dobles, zapatera y espejo de cuerpo completo
+function vestidor(z0, z1, color) {
+  for (let i = 0; i < 11; i++) {
+    caja(17.72 + i * 0.33, z0 + 0.06, 0.31, 0.45, 1.8, color);
+    caja(17.72 + i * 0.33 + 0.24, z0 + 0.5, 0.04, 0.02, 0.04, mat(0x5fd38d, { emissive: 0x1f8a4c, emissiveIntensity: 0.5 }), 1.2); // contacto para cargar el celular
+  }
+  caja(18.2, (z0 + z1) / 2 - 0.05, 2.6, 0.38, 0.45, MADERA);
+  caja(18.0, z1 - 0.12, 3.0, 0.05, 0.03, OSCURO, 1.6);
+  for (let i = 0; i < 10; i++) caja(18.1 + i * 0.3, z1 - 0.2, 0.04, 0.1, 0.06, OSCURO, 1.55);
+  caja(18.0, z1 - 0.4, 3.0, 0.32, 0.32, mat(0xd8cbb5));
+  caja(17.66, z0 + 0.7, 0.03, 0.6, 1.7, ESPEJO, 0.25);
+}
+vestidor(8.0, 10.2, mat(0x7fb7be)); vestidor(10.2, 12.4, mat(0x9aa7c7));
+// pasillo: checador, ganchos para impermeables, botiquín y bebedero al fondo
+caja(23.08, 0.15, 0.08, 0.28, 0.36, OSCURO, 1.15);
+ganchos(23.12, 0.6, "z", 4);
+caja(21.8, 4.2, 0.12, 0.4, 0.4, mat(0xffffff), 1.3); caja(21.92, 4.37, 0.01, 0.06, 0.06, mat(0xe63946), 1.47);
+cilindro(22.5, 12.15, 0.18, 1.0, 0x669bbc);
+// oficina: dos escritorios de altura ajustable frente a la ventana y mesa redonda
+for (const ex of [23.6, 25.5]) { caja(ex, 0.1, 1.4, 0.7, 0.05, MADERA, 0.74); caja(ex + 0.1, 0.15, 0.06, 0.6, 0.74, ACERO); caja(ex + 1.24, 0.15, 0.06, 0.6, 0.74, ACERO); caja(ex + 0.45, 0.2, 0.5, 0.04, 0.32, OSCURO, 0.82); cilindro(ex + 0.7, 1.1, 0.24, 0.48, 0x3d4451); }
+cilindro(26.6, 2.25, 0.5, 0.74, BLANCO);
+for (const [cx, cz] of [[25.8, 2.4], [27.2, 2.75], [26.8, 1.55]]) cilindro(cx, cz, 0.22, 0.46, 0x3d4451);
+caja(23.4, 3.1, 1.6, 0.04, 0.9, BLANCO, 1.15);
+// comedor: cocineta con tarja, 2 microondas, cafetera y refrigerador; mesa para 8, sillón y planta
+caja(24.0, 3.27, 2.9, 0.6, 0.9, mat(0xf2efe9));
+caja(24.5, 3.35, 0.5, 0.4, 0.03, mat(0x8d949e), 0.9);
+caja(25.2, 3.3, 0.5, 0.38, 0.3, OSCURO, 0.9); caja(25.8, 3.3, 0.5, 0.38, 0.3, OSCURO, 0.9);
+caja(26.5, 3.35, 0.25, 0.25, 0.35, mat(0xc1121f), 0.9);
+caja(27.0, 3.27, 0.75, 0.7, 1.85, mat(0xdfe3e8));
+caja(24.3, 5.3, 2.6, 0.95, 0.06, MADERA, 0.72);
+for (let i = 0; i < 4; i++) { cilindro(24.65 + i * 0.63, 5.0, 0.2, 0.46, 0xe9c46a); cilindro(24.65 + i * 0.63, 6.55, 0.2, 0.46, 0xe9c46a); }
+caja(24.2, 7.4, 2.2, 0.7, 0.42, mat(0x6d8fb0)); caja(24.2, 7.95, 2.2, 0.2, 0.8, mat(0x5f7f9f));
+cilindro(27.4, 7.6, 0.22, 0.5, 0xb5651d); { const p = new T.Mesh(new T.SphereGeometry(0.42, 14, 10), mat(0x4caf50)); p.position.set(27.4, 0.95, 7.6); escena.add(p); }
+ganchos(23.3, 3.5, "z", 3);
+// siesta: cama, buró con luz cálida, blackout y letrero de ocupado; el segundo cuarto también es sala de lactancia
+const LUZ_CALIDA = mat(0xffc98a, { emissive: 0xffb25c, emissiveIntensity: 0.9 });
+function siesta(z0, ocupado, lactancia) {
+  caja(25.6, z0 + 0.3, 2.0, 0.95, 0.45, mat(0xf4f6fb)); caja(27.15, z0 + 0.38, 0.4, 0.8, 0.12, mat(0xffffff), 0.45);
+  caja(25.6, z0 + 0.3, 1.3, 0.97, 0.06, mat(0x8e7dbe), 0.45);
+  caja(27.2, z0 + 1.35, 0.45, 0.4, 0.5, MADERA);
+  const l = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), LUZ_CALIDA); l.position.set(27.42, 0.68, z0 + 1.55); escena.add(l);
+  ganchos(23.3, z0 + 0.15, "z", 2);
+  caja(23.12, z0 + 0.65, 0.05, 0.25, 0.1, mat(ocupado ? 0xe63946 : 0x5fd38d, { emissive: ocupado ? 0xe63946 : 0x1f8a4c, emissiveIntensity: 0.7 }), 2.55);
+  if (lactancia) { caja(23.5, z0 + 1.1, 0.8, 0.8, 0.45, mat(0xb08fc7)); caja(23.5, z0 + 1.1, 0.2, 0.8, 0.85, mat(0x9d7bb8)); caja(24.5, z0 + 1.55, 0.45, 0.45, 0.85, BLANCO); }
+}
+siesta(8.2, true, false); siesta(10.3, false, true);
+// gente del equipo en su casa
+{ const dormido = persona(0x2a9d8f); dormido.rotation.z = -Math.PI / 2; dormido.position.set(25.95, 0.66, 8.78); }
+for (const [px, pz, c] of [[25.28, 5.0, 0xf7931a], [25.91, 6.55, 0x2a9d8f]]) { const s = persona(c); s.position.set(px, -0.3, pz); }
+{ const s = persona(0x3d5a80); s.position.set(24.3, -0.3, 1.1); }
+// en el piso: pantalla de pedidos, cargadores de escáneres, bebedero y chamarras térmicas junto al frío
+caja(17.48, 3.2, 0.06, 1.2, 0.7, 0x15171c, 1.3);
+caja(17.4, 4.5, 0.15, 0.5, 0.3, OSCURO, 1.1);
+for (let i = 0; i < 4; i++) caja(17.38, 4.56 + i * 0.11, 0.02, 0.05, 0.05, mat(0x5fd38d, { emissive: 0x1f8a4c, emissiveIntensity: 0.6 }), 1.3);
+cilindro(17.3, 6.75, 0.16, 1.0, 0x669bbc);
+caja(17.45, 7.25, 0.05, 1.3, 0.04, OSCURO, 1.85);
+for (let i = 0; i < 5; i++) caja(17.3, 7.32 + i * 0.25, 0.22, 0.2, 0.75, mat(0x1d3557), 1.05);
+// tapete antifatiga en el cierre y luz lineal sobre cada pasillo
+piso(14.2, 0.6, 7.0, 0.8, 0x3b3f46, 0.02);
+const LED = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4dd, emissiveIntensity: 1.2 });
+for (const z of [1.1, 3.3, 5.5, 7.9]) caja(3.6, z - 0.04, 10, 0.08, 0.05, LED, 4.7);
+caja(14.2, 1.84, 7.0, 0.08, 0.05, LED, 3.4);
+// ventiladores de techo grandes (HVLS) sobre las góndolas
+const ventiladores = [];
+for (const fx of [6.1, 11.1]) {
+  const g = new T.Group(); g.position.set(fx, 4.55, 3.55);
+  const eje = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.45, 8), OSCURO); eje.position.y = 0.22; g.add(eje);
+  const cubo = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.12, 16), mat(0xf7931a)); g.add(cubo);
+  for (let i = 0; i < 6; i++) { const a = new T.Mesh(new T.BoxGeometry(1.45, 0.025, 0.16), mat(0x9aa1ab, { metalness: 0.4, roughness: 0.4 })); a.position.x = 0.85; const b = new T.Group(); b.rotation.y = (i * Math.PI) / 3; b.add(a); g.add(b); }
+  escena.add(g); ventiladores.push(g);
+}
 
 // ───────── Casilleros de dos caras en el muro del carril (24, numerados como los triángulos)
 caja(13.6, -0.25, 8, 0.75, 0.6, 0xe9e9e6);
@@ -295,10 +440,15 @@ etiqueta("Frutas y verduras", "10–12 °C", 1.8, 2.9, 10.4, "sec");
 etiqueta("Góndolas", null, 6.8, 2.9, 3.5, "sec");
 etiqueta("Zona dorada", "lo que más rota", 12.1, 2.75, 4.2, "ac");
 etiqueta("Cámara refrigerada", "2–4 °C", 7.4, 3.3, 10.6, "sec");
-etiqueta("Congelado", "−18 °C", 16.4, 3.3, 10.6, "sec");
+etiqueta("Congelado", "−18 °C", 16.2, 3.3, 9.6, "sec");
 etiqueta("Bultos", null, 16.2, 1.9, 4.6, "sec");
 etiqueta("24 casilleros", "de dos caras", 17.7, 2.6, 1.2);
-etiqueta("Personal", null, 19.7, 2.4, 7.2, "sec");
+etiqueta("Casa del equipo", "comedor, siesta y oficina", 25.5, 3.4, 6.2);
+etiqueta("3 baños", "con regadera", 19.6, 2.3, 5.3, "sec");
+etiqueta("Vestidores", "un locker por persona", 19.8, 2.3, 11.4, "sec");
+etiqueta("Siesta", "2 cuartos", 25.5, 2.2, 10.3, "sec");
+etiqueta("Oficina", "ve las bahías", 25.5, 2.4, 1.4, "sec");
+etiqueta("Entrada del equipo", null, 22.5, 1.5, -1.0, "sec");
 etiqueta("Bahía 1", null, BAHIAS_X[0], 4.3, -2.9, "ac");
 etiqueta("Bahía 2", null, BAHIAS_X[1], 4.3, -2.9, "ac");
 etiqueta("Espera de repartidores", "baño y bebedero", 3, 3.6, -7.9);
@@ -562,13 +712,15 @@ function simular(dt) {
   for (const d of despachadores) d.paso(dt);
   recibe.paso(dt);
   tCarril.offset.x -= dt * 0.35;
+  for (const v of ventiladores) v.rotation.y += dt * 1.1;
 }
 for (let i = 0; i < 600; i++) simular(0.1); // arranca con la bodega en movimiento
 
 // Vistas
 const VISTAS = {
-  vuelo: { p: [4, 20, -24], t: [12.5, 0, 0.5], giro: true },
-  arriba: { p: [10.6, 54, 0.8], t: [10.6, 0, 0.6] },
+  vuelo: { p: [4, 20, -24], t: [13.5, 0, 1.5], giro: true },
+  equipo: { p: [30.5, 17, -1.5], t: [21.6, 0, 6.8] },
+  arriba: { p: [13.2, 58, 1.2], t: [13.2, 0, 1.0] },
   paso: { p: [27.5, 5.2, -12.5], t: [17.4, 1.2, -1.6] },
   adentro: { p: [19.6, 7.2, 4.4], t: [7, 0.4, 4.4] },
 };

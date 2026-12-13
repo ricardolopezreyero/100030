@@ -18,8 +18,8 @@
 <meta property="og:title" content="La bodega · 100030">
 <meta property="og:description" content="268 m², surtido en paralelo y un carril de paso: llega el repartidor, se le carga y se va.">
 <meta property="og:url" content="https://100030.capitaltorreon.com/bodega/">
-<meta property="og:image" content="https://100030.capitaltorreon.com/og-bodega.jpg?v=1">
-<meta property="og:image:secure_url" content="https://100030.capitaltorreon.com/og-bodega.jpg?v=1">
+<meta property="og:image" content="https://100030.capitaltorreon.com/og-bodega.jpg?v=2">
+<meta property="og:image:secure_url" content="https://100030.capitaltorreon.com/og-bodega.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -58,7 +58,7 @@ a.volver{color:var(--tx);font-size:15.5px;font-weight:700;text-decoration:none;b
 .titulo3d h1,.titulo3d p{text-shadow:0 0 10px #f1f3f5,0 0 4px #f1f3f5,0 0 2px #f1f3f5}
 .barra{position:absolute;left:max(4vw,18px);right:max(4vw,18px);bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .barra .grupo{display:flex;gap:4px;background:rgba(255,255,255,.95);border:1px solid var(--borde);border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(20,24,32,.08)}
-.barra button{border:0;background:transparent;font:700 14.5px/1 inherit;padding:10px 12px;border-radius:9px;cursor:pointer;color:var(--tx)}
+.barra button{white-space:nowrap;border:0;background:transparent;font:700 14.5px/1 inherit;padding:10px 12px;border-radius:9px;cursor:pointer;color:var(--tx)}
 .barra button[aria-pressed="true"]{background:var(--tx);color:#fff}
 .barra button:hover:not([aria-pressed="true"]){background:var(--bg)}
 .reloj{margin-left:auto;background:rgba(255,255,255,.95);border:1px solid var(--borde);border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:700;color:var(--su);box-shadow:0 4px 14px rgba(20,24,32,.08)}
@@ -70,7 +70,11 @@ a.volver{color:var(--tx);font-size:15.5px;font-weight:700;text-decoration:none;b
 .og .titulo3d{max-width:none}.og .titulo3d h1{font-size:54px;white-space:nowrap}.og .titulo3d p{font-size:26px;white-space:nowrap}
 
 /* Contenido */
-section{padding:56px 0;border-bottom:1px solid var(--borde)}
+.pasos.sin li::before{content:none}
+.pasos.sin li h3{display:flex;gap:8px;align-items:center}
+.luz td:first-child{font-weight:700}
+
+section{padding:56px 0;border-bottom:1px solid var(--borde);scroll-margin-top:70px}
 section:last-of-type{border-bottom:0}
 .eti{display:block;font-size:13.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac-os);margin:0 0 10px}
 h2{font-size:clamp(25px,3vw,34px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px}
@@ -108,6 +112,7 @@ footer a{color:var(--tx);font-weight:700}
   .titulo3d p{font-size:14.5px}
   .barra{bottom:10px;gap:6px}
   .barra button{padding:9px 9px;font-size:13.5px}
+  .barra .grupo{max-width:100%;overflow-x:auto;scrollbar-width:none}
   .reloj{display:none}
   .etq.sec{display:none}
   .etq small{display:none}
@@ -122,14 +127,15 @@ footer a{color:var(--tx);font-weight:700}
 <a class="volver" href="/">Ir a la tienda</a>
 </div></header>
 
-<div class="escena" id="escena" role="img" aria-label="Bodega de 100030 en 3D: recibo atrás, góndolas al centro, cámara fría al fondo, cierre y casilleros junto al carril de paso, y la espera de repartidores afuera.">
+<div class="escena" id="escena" role="img" aria-label="Bodega de 100030 en 3D: recibo atrás, góndolas al centro, cámara fría al fondo, cierre y casilleros junto al carril de paso, la casa del equipo al costado y la espera de repartidores afuera.">
   <div class="titulo3d"><h1>La bodega de 100030</h1><p>Llega el repartidor, se le carga y se va.</p></div>
   <div class="barra" role="toolbar" aria-label="Controles de la vista 3D">
     <div class="grupo" role="group" aria-label="Vista">
       <button type="button" data-vista="vuelo" aria-pressed="true">Vuelo</button>
-      <button type="button" data-vista="arriba" aria-pressed="false">Desde arriba</button>
+      <button type="button" data-vista="arriba" aria-pressed="false">Arriba</button>
       <button type="button" data-vista="paso" aria-pressed="false">El paso</button>
       <button type="button" data-vista="adentro" aria-pressed="false">Adentro</button>
+      <button type="button" data-vista="equipo" aria-pressed="false">El equipo</button>
     </div>
     <div class="grupo" role="group" aria-label="Animación y nombres">
       <button type="button" id="play" aria-pressed="true">Pausa</button>
@@ -152,6 +158,7 @@ footer a{color:var(--tx);font-weight:700}
   <div class="kpi"><b>~20 s</b><span>por vehículo en la bahía</span></div>
   <div class="kpi"><b>2 bahías</b><span>hasta ~360 vehículos por hora</span></div>
   <div class="kpi"><b>0</b><span>regresos de producto</span></div>
+  <div class="kpi"><b>~115 m²</b><span>para el equipo: 3 baños, vestidores, comedor, siesta y oficina</span></div>
 </div>
 <p class="nota">Los tiempos son estimaciones de diseño (caminar a 1 m/s, 8 s por artículo); se confirman cronometrando la bodega montada.</p>
 </div></section>
@@ -188,6 +195,47 @@ footer a{color:var(--tx);font-weight:700}
 </ol>
 </div></section>
 
+<section id="equipo"><div class="envol">
+<span class="eti">Para el equipo</span>
+<h2>La casa del equipo</h2>
+<p class="lead">Quien recibe, surte, cierra y despacha pasa aquí su jornada completa. Por eso tiene su propia casa: unos 115 m² con baños, vestidores, comedor, siesta y oficina, y su propia entrada, aparte del carril.</p>
+<ul class="pasos sin">
+  <li><h3>3 baños con regadera</h3><p>Cada uno es un cuarto completo, con su puerta, excusado, lavabo y regadera. Uno es accesible: barras, banca y 1.5 m para girar una silla de ruedas, con botón de llamada. Todos llevan dos ganchos en la puerta, repisa para el celular y las llaves, espejo con luz al frente, jabón y toallas sin tocar, toallas femeninas sin costo y extractor. Las puertas abren hacia fuera, para poder entrar si alguien se siente mal.</p><span class="t">Junto al cierre, sin salir del edificio</span></li>
+  <li><h3>Vestidores</h3><p>Uno para mujeres y otro para hombres, con 22 lockers de cuerpo completo: uno por persona, nunca compartido, con contacto adentro para cargar el celular. Banca al centro, ganchos dobles, zapatera y espejo de cuerpo completo.</p><span class="t">11 lockers por vestidor</span></li>
+  <li><h3>Comedor</h3><p>Mesa para 8 frente a un ventanal a la calle. Dos microondas para que nadie haga fila, refrigerador grande, cafetera, tarja, agua filtrada, sillón y una planta. Ganchos junto a la puerta para la mochila.</p><span class="t">4.6 × 5 m, con luz natural</span></li>
+  <li><h3>Dos cuartos de siesta</h3><p>Cama, cortina blackout, luz cálida que se apaga por completo y letrero de ocupado afuera, para dormir 20 minutos en el descanso o entre turnos. El segundo cuarto también es sala de lactancia: cierra por dentro y tiene sillón y un refrigerador chico para guardar la leche.</p><span class="t">Al fondo, lejos del ruido del carril</span></li>
+  <li><h3>Oficina</h3><p>Dos escritorios de altura ajustable frente a la ventana que da a las bahías, para que el encargado vea el paso sin salir. Una mesa redonda para platicar uno a uno, entrevistar o capacitar.</p><span class="t">4.6 × 3.3 m</span></li>
+  <li><h3>En el piso</h3><p>Pantalla de pedidos, cargadores de escáneres y bebedero a la mano. Chamarras térmicas y guantes colgados junto a la cámara fría, tapete antifatiga en la mesa de cierre y bancos para sentarse cuando no hay pedidos. Dos ventiladores de techo grandes mueven el aire sobre las góndolas; en Torreón el verano pasa de 35 °C, así que la casa del equipo lleva clima.</p><span class="t">Lo que se usa a cada rato, cerca</span></li>
+  <li><h3>Entrada propia</h3><p>El equipo entra por la banqueta del costado, separada del carril con bolardos. Al entrar están el checador, los ganchos para el impermeable y el botiquín. Los repartidores tienen su propio baño y bebedero en la espera de afuera.</p><span class="t">Pasillo del equipo de 1.4 m</span></li>
+</ul>
+
+<h3 style="margin-top:34px">Medidas pensadas para la gente</h3>
+<div class="tabla"><table>
+<thead><tr><th>Qué</th><th>Aquí</th><th>Lo común</th></tr></thead>
+<tbody>
+<tr><td>Puertas</td><td class="n">0.91 × 2.44 m</td><td>0.80 × 2.10 m. Usamos la medida comercial de 36 × 96 pulgadas: más ancha y más alta, y se consigue de línea. La del baño accesible es de 1.07 m.</td></tr>
+<tr><td>Pasillo del equipo</td><td class="n">1.4 m</td><td>Pasan dos personas, o una silla de ruedas y una persona, sin rozarse.</td></tr>
+<tr><td>Altura del anexo</td><td class="n">3.2 m</td><td>Se siente amplio y deja lugar para el clima y la luz.</td></tr>
+<tr><td>Escalones</td><td class="n">0</td><td>Todo a un solo nivel, sin umbrales: carritos, sillas de ruedas y pies cansados pasan igual.</td></tr>
+<tr><td>Lockers</td><td class="n">1 por persona</td><td>De cuerpo completo (0.33 × 0.45 × 1.80 m), con contacto adentro.</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:34px">La luz correcta en cada lugar</h3>
+<div class="tabla"><table class="luz">
+<thead><tr><th>Zona</th><th>La norma pide</th><th>Ponemos</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td>Góndolas y surtido</td><td class="n">200 lux</td><td class="n">300–400 lux</td><td>Luz lineal sobre cada pasillo y no sobre la góndola, para que la etiqueta no quede en sombra. Blanca neutra (4000 K).</td></tr>
+<tr><td>Cierre y etiquetas</td><td class="n">300 lux</td><td class="n">500 lux</td><td>Una línea extra sobre la mesa de cierre.</td></tr>
+<tr><td>Frutas y verduras</td><td class="n">200 lux</td><td class="n">300 lux</td><td>Lámparas con buena reproducción de color (IRC 90) para ver si algo está fresco.</td></tr>
+<tr><td>Oficina</td><td class="n">300 lux</td><td class="n">500 lux</td><td>Más la ventana a las bahías.</td></tr>
+<tr><td>Comedor</td><td class="n">100 lux</td><td class="n">200–300 lux</td><td>Cálida (3000 K), regulable, con ventanal.</td></tr>
+<tr><td>Pasillos y baños</td><td class="n">100 lux</td><td class="n">200 lux</td><td>Sensor de presencia y luz al frente del espejo.</td></tr>
+<tr><td>Siesta</td><td class="n">100 lux</td><td class="n">Regulable</td><td>Cálida (2700 K); se apaga por completo para dormir, con blackout.</td></tr>
+<tr><td>Carril y bahías</td><td class="n">200 lux</td><td class="n">300 lux</td><td>De noche, para leer el triángulo y el casillero sin forzar la vista.</td></tr>
+</tbody></table></div>
+<p class="nota">«La norma pide» son los mínimos de la Tabla 1 de la NOM-025-STPS-2008, de condiciones de iluminación en los centros de trabajo. Se arma rápido con lo que ya existe de línea: estructura metálica y panel aislante en el anexo, tablaroca adentro, puertas comerciales y los tres baños pegados a una sola pared de tubería.</p>
+</div></section>
+
 <section><div class="envol">
 <div class="regla">
 <span class="eti" style="color:#ffb35c">Regla de la casa</span>
@@ -210,11 +258,12 @@ footer a{color:var(--tx);font-weight:700}
 <tr><td>Congelado</td><td class="n">2.4 × 3.7 m</td><td>De −18 a −22 °C, con 3 puertas. El arcón de hielo está en el cierre.</td></tr>
 <tr><td>Bultos</td><td class="n">2.8 × 4.5 m</td><td>Garrafones, paquetes de 24 piezas, croquetas, carbón. Pegado a la bahía 2, porque lo pesado se carga al final.</td></tr>
 <tr><td>Cierre y casilleros</td><td class="n">8 × 2.6 m</td><td>Mesa de cierre y 24 casilleros de dos caras metidos en el muro del carril.</td></tr>
-<tr><td>Personal</td><td class="n">4 × 9.8 m</td><td>Baño, lockers, comedor y la pantalla de pedidos.</td></tr>
+<tr><td>Baños y vestidores</td><td class="n">4.1 × 9.8 m</td><td>3 baños con regadera (uno accesible) y 2 vestidores con 22 lockers. Abren al pasillo del equipo.</td></tr>
+<tr><td>Casa del equipo (anexo)</td><td class="n">6.4 × 12.8 m</td><td>Pasillo del equipo, oficina, comedor para 8 y 2 cuartos de siesta (uno también es sala de lactancia). Entrada propia por la banqueta.</td></tr>
 <tr><td>Carril de paso</td><td class="n">3.4 m de ancho</td><td>Banqueta techada de 1.2 m para el despachador y 2 bahías de 5 m. Entra por atrás y sale al frente.</td></tr>
 <tr><td>Espera de repartidores</td><td class="n">16 × 5.5 m</td><td>Techada, con 10 lugares para motos y 3 para autos, baño y bebedero. Queda afuera: los repartidores no entran a la bodega.</td></tr>
 </tbody></table></div>
-<p class="nota">Terreno sugerido: unos 23 × 36 m con salida a dos calles (atrás para proveedores y entrada al carril, al frente para la salida).</p>
+<p class="nota">Terreno sugerido: unos 24 × 37 m con salida a dos calles (atrás para proveedores y entrada al carril, al frente para la salida). La casa del equipo ocupa la franja libre junto a la calle de salida.</p>
 </div></section>
 
 <section><div class="envol">
@@ -227,6 +276,7 @@ footer a{color:var(--tx);font-weight:700}
 <tr><td>Casilleros al frente para motos y una ventanilla aparte para autos.</td><td>Un solo carril con dos bahías y casilleros de dos caras numerados igual que el triángulo del repartidor.</td></tr>
 <tr><td>Estación de descanso y baño de repartidores dentro del edificio.</td><td>Espera techada afuera, con baño y bebedero, antes de entrar al carril.</td></tr>
 <tr><td>Productos acomodados por categoría.</td><td>Zona dorada junto al cierre para lo que más rota (recomendación de la auditoría externa de GPT Astra 6.3).</td></tr>
+<tr><td>Baño, lockers y comedor en 39 m².</td><td>Casa del equipo de unos 115 m²: 3 baños con regadera, vestidores, comedor, siesta, sala de lactancia y oficina.</td></tr>
 <tr><td>Espacio pensado para revisar regresos.</td><td>No hay regresos: ese espacio se usa para surtir.</td></tr>
 </tbody></table></div>
 <p class="nota">Sigue lista para robots: la zona de producto está separada de la de personas, todo vive en contenedores estándar y el producto sale por un solo lado.</p>
@@ -239,6 +289,6 @@ footer a{color:var(--tx);font-weight:700}
 // RLR · A−/A+ (5 pasos), guardado en el navegador
 (function(){var p=[.9,1,1.12,1.25,1.45],k="c30_tam_bodega",i=+(localStorage.getItem(k)||1);function a(){i=Math.max(0,Math.min(4,i));document.documentElement.style.setProperty("--tam",p[i]);localStorage.setItem(k,i)}a();document.getElementById("aMenos").onclick=function(){i--;a()};document.getElementById("aMas").onclick=function(){i++;a()};if(/[?&]og=1/.test(location.search))document.documentElement.classList.add("og")})();
 </script>
-<script type="module" src="/bodega/bodega.js?v=1"></script>
+<script type="module" src="/bodega/bodega.js?v=2"></script>
 </body>
 </html>
