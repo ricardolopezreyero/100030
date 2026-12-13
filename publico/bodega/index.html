@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!-- RLR · 100030 · La bodega en 3D · CapitalTorreon · Ricardo López Reyero -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La bodega · 100030</title>
+<meta name="description" content="La bodega de 100030 en 3D: 268 m², surtido en paralelo, casilleros numerados y un carril de paso. Llega el repartidor, se le carga y se va.">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="canonical" href="https://100030.capitaltorreon.com/bodega/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="100030 · CapitalTorreon">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="La bodega · 100030">
+<meta property="og:description" content="268 m², surtido en paralelo y un carril de paso: llega el repartidor, se le carga y se va.">
+<meta property="og:url" content="https://100030.capitaltorreon.com/bodega/">
+<meta property="og:image" content="https://100030.capitaltorreon.com/og-bodega.jpg?v=1">
+<meta property="og:image:secure_url" content="https://100030.capitaltorreon.com/og-bodega.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La bodega de 100030 en 3D, con el carril de paso para motos y autos">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--tx:#15171c;--su:#3f4551;--te:#5d6470;--ac:#f7931a;--ac-tx:#1a1203;--ac-os:#b35f00;--ac-suave:#fff2e0;--borde:#e3e6eb;--bg:#f4f5f7;--carta:#fff;--ok:#1f8a4c;--tam:1}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tx);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.envol{width:100%;max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--borde)}
+header .envol{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{display:inline-flex;align-items:baseline;gap:3px;text-decoration:none;color:var(--tx);font-weight:900;font-size:24px;letter-spacing:-.05em}
+.logo i{font-style:normal;background:var(--ac);color:var(--ac-tx);border-radius:8px;padding:0 6px 2px}
+.logo small{font-size:15px;font-weight:700;letter-spacing:0;color:var(--te);margin-left:8px}
+.esp{flex:1}
+.tam{display:inline-flex;border:1px solid var(--borde);border-radius:10px;overflow:hidden}
+.tam button{border:0;background:#fff;font:700 15px/1 inherit;padding:9px 11px;cursor:pointer;color:var(--tx)}
+.tam button+button{border-left:1px solid var(--borde)}
+.tam button:hover{background:var(--bg)}
+a.volver{color:var(--tx);font-size:15.5px;font-weight:700;text-decoration:none;background:var(--ac);padding:9px 14px;border-radius:10px}
+.zoomable{zoom:var(--tam)}
+:focus-visible{outline:3px solid var(--ac-os);outline-offset:2px}
+
+/* Escena */
+.escena{position:relative;height:min(80vh,780px);min-height:460px;background:linear-gradient(#eef3f8,#f7f4ee);overflow:hidden}
+.escena canvas{display:block;width:100%;height:100%;touch-action:none}
+.etq{font:700 12.5px/1.2 Inter,system-ui,sans-serif;color:#15171c;background:rgba(255,255,255,.92);border:1px solid rgba(20,24,32,.12);padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(20,24,32,.08)}
+.etq small{display:block;font-weight:600;color:#5d6470;font-size:11.5px}
+.etq.ac{background:#f7931a;color:#1a1203;border-color:#c46e00}
+.sin-nombres .etq{display:none}
+.titulo3d{position:absolute;left:max(4vw,18px);top:18px;max-width:min(520px,80%);pointer-events:none}
+.titulo3d h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.08;letter-spacing:-.03em}
+.titulo3d p{margin:6px 0 0;color:var(--su);font-size:16px;font-weight:600}
+.titulo3d h1,.titulo3d p{text-shadow:0 0 10px #f1f3f5,0 0 4px #f1f3f5,0 0 2px #f1f3f5}
+.barra{position:absolute;left:max(4vw,18px);right:max(4vw,18px);bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barra .grupo{display:flex;gap:4px;background:rgba(255,255,255,.95);border:1px solid var(--borde);border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(20,24,32,.08)}
+.barra button{border:0;background:transparent;font:700 14.5px/1 inherit;padding:10px 12px;border-radius:9px;cursor:pointer;color:var(--tx)}
+.barra button[aria-pressed="true"]{background:var(--tx);color:#fff}
+.barra button:hover:not([aria-pressed="true"]){background:var(--bg)}
+.reloj{margin-left:auto;background:rgba(255,255,255,.95);border:1px solid var(--borde);border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:700;color:var(--su);box-shadow:0 4px 14px rgba(20,24,32,.08)}
+.reloj b{color:var(--tx)}
+.aviso3d{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--su);font-weight:600}
+.og .barra,.og .reloj,.og header{display:none!important}
+.og .escena{height:100vh;min-height:0}
+.og .titulo3d{background:rgba(255,255,255,.94);padding:22px 28px;border-radius:18px;box-shadow:0 8px 30px rgba(20,24,32,.12)}
+.og .titulo3d{max-width:none}.og .titulo3d h1{font-size:54px;white-space:nowrap}.og .titulo3d p{font-size:26px;white-space:nowrap}
+
+/* Contenido */
+section{padding:56px 0;border-bottom:1px solid var(--borde)}
+section:last-of-type{border-bottom:0}
+.eti{display:block;font-size:13.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac-os);margin:0 0 10px}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px}
+h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--su);max-width:760px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:26px}
+.kpi{background:var(--bg);border-radius:14px;padding:16px 18px}
+.kpi b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1}
+.kpi span{display:block;color:var(--su);font-size:15px;font-weight:600;margin-top:4px}
+.dos{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media(max-width:860px){.dos{grid-template-columns:1fr}}
+.pasos{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;counter-reset:p}
+.pasos li{background:var(--carta);border:1px solid var(--borde);border-radius:14px;padding:16px 18px 14px;counter-increment:p;position:relative}
+.pasos li::before{content:counter(p);position:absolute;top:14px;right:16px;font-weight:900;font-size:22px;color:var(--ac)}
+.pasos li p{color:var(--su);font-size:15.5px;margin:0}
+.pasos li .t{display:block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--te)}
+.triangulo{display:flex;justify-content:center}
+.triangulo svg{width:min(320px,80%);height:auto}
+.regla{background:var(--tx);color:#fff;border-radius:18px;padding:28px 30px}
+.regla h2{color:#fff}
+.regla p{color:#d7dbe2;font-size:17px}
+.regla b{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--borde);vertical-align:top}
+th{font-size:13.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--te)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.tabla{overflow-x:auto}
+.nota{color:var(--te);font-size:14.5px;margin-top:12px}
+footer{background:var(--bg);padding:28px 0 36px;font-size:14.5px;color:var(--su)}
+footer a{color:var(--tx);font-weight:700}
+@media(max-width:640px){
+  .logo small{display:none}
+  .escena{height:74vh;min-height:420px}
+  .titulo3d p{font-size:14.5px}
+  .barra{bottom:10px;gap:6px}
+  .barra button{padding:9px 9px;font-size:13.5px}
+  .reloj{display:none}
+  .etq.sec{display:none}
+  .etq small{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="envol">
+<a class="logo" href="/" aria-label="100030, ir a la tienda">1000<i>30</i><small>La bodega</small></a>
+<span class="esp"></span>
+<div class="tam" role="group" aria-label="Tamaño del texto"><button type="button" id="aMenos" aria-label="Texto más chico">A−</button><button type="button" id="aMas" aria-label="Texto más grande">A+</button></div>
+<a class="volver" href="/">Ir a la tienda</a>
+</div></header>
+
+<div class="escena" id="escena" role="img" aria-label="Bodega de 100030 en 3D: recibo atrás, góndolas al centro, cámara fría al fondo, cierre y casilleros junto al carril de paso, y la espera de repartidores afuera.">
+  <div class="titulo3d"><h1>La bodega de 100030</h1><p>Llega el repartidor, se le carga y se va.</p></div>
+  <div class="barra" role="toolbar" aria-label="Controles de la vista 3D">
+    <div class="grupo" role="group" aria-label="Vista">
+      <button type="button" data-vista="vuelo" aria-pressed="true">Vuelo</button>
+      <button type="button" data-vista="arriba" aria-pressed="false">Desde arriba</button>
+      <button type="button" data-vista="paso" aria-pressed="false">El paso</button>
+      <button type="button" data-vista="adentro" aria-pressed="false">Adentro</button>
+    </div>
+    <div class="grupo" role="group" aria-label="Animación y nombres">
+      <button type="button" id="play" aria-pressed="true">Pausa</button>
+      <button type="button" id="nombres" aria-pressed="true">Nombres</button>
+      <button type="button" id="techo" aria-pressed="false">Muros</button>
+    </div>
+    <div class="reloj" aria-live="off"><b id="despachados">0</b> despachados · tiempo acelerado</div>
+  </div>
+  <div class="aviso3d" id="aviso3d">Tu navegador no pudo dibujar el 3D. Abajo está la bodega explicada paso a paso.</div>
+</div>
+
+<main class="zoomable">
+<section><div class="envol">
+<span class="eti">Bodega v3 · 12 de diciembre de 2026</span>
+<h2>Todo pensado para la última milla</h2>
+<p class="lead">El producto entra por atrás y sale por un costado, sin cruzarse con nadie. Adentro, cada zona surte su parte de un pedido al mismo tiempo. Afuera, el repartidor no se baja: pasa, se le carga y sigue.</p>
+<div class="kpis">
+  <div class="kpi"><b>268 m²</b><span>12.4 × 21.6 m, 5 m de altura libre</span></div>
+  <div class="kpi"><b>~1:40</b><span>del pedido al casillero, 12 artículos (estimado)</span></div>
+  <div class="kpi"><b>~20 s</b><span>por vehículo en la bahía</span></div>
+  <div class="kpi"><b>2 bahías</b><span>hasta ~360 vehículos por hora</span></div>
+  <div class="kpi"><b>0</b><span>regresos de producto</span></div>
+</div>
+<p class="nota">Los tiempos son estimaciones de diseño (caminar a 1 m/s, 8 s por artículo); se confirman cronometrando la bodega montada.</p>
+</div></section>
+
+<section><div class="envol dos">
+<div>
+<span class="eti">El paso</span>
+<h2>Un triángulo con su número</h2>
+<p>Cada repartidor trae un triángulo naranja con su número, visible por los tres lados. Al llegar lo pone en el tablero o sobre la caja de la moto.</p>
+<p>Ese número es también su casillero. El pedido que se le asigna se va acomodando adentro, en el casillero con su número, mientras viene en camino. Cuando entra a la bahía, el despachador ve el triángulo, abre ese casillero por fuera, le carga y listo. No hay papeles ni nombres que buscar.</p>
+<p>Los casilleros son de dos caras: adentro los llenan los surtidores, afuera los abre el despachador. Una luz verde avisa que el pedido está completo y es la señal para llamar al repartidor.</p>
+<p>Es un solo carril para motos y autos, con dos bahías seguidas. La bahía 2, la de adelante, se llena primero, así nadie se queda atorado detrás de otro.</p>
+</div>
+<div class="triangulo">
+<svg viewBox="0 0 240 220" role="img" aria-label="Triángulo naranja con el número 7">
+<path d="M120 14 228 204H12Z" fill="#f7931a" stroke="#1a1203" stroke-width="8" stroke-linejoin="round"/>
+<path d="M120 46 200 186H40Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" opacity=".85"/>
+<text x="120" y="172" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="92" fill="#1a1203">7</text>
+</svg>
+</div>
+</div></section>
+
+<section><div class="envol">
+<span class="eti">El recorrido del producto</span>
+<h2>Siete pasos, en una sola dirección</h2>
+<ol class="pasos">
+  <li><h3>Recibir</h3><p>El proveedor llega por la puerta trasera, entre 6 y 10 de la mañana, cuando casi no hay pedidos. Se cuenta, se revisa la caducidad y se pesa.</p><span class="t">Recibo · andén trasero</span></li>
+  <li><h3>Etiquetar</h3><p>Cada contenedor estándar de 30 × 40 cm lleva una etiqueta con código QR y su ubicación fija (fila, módulo y repisa). La imprime la misma estación del recibo.</p><span class="t">Estación de etiquetas</span></li>
+  <li><h3>Acomodar</h3><p>Lo que más rota va a la zona dorada, en los módulos junto al cierre. Lo que se pide poco se queda al fondo. La ubicación se revisa cada mes con los pedidos reales.</p><span class="t">Góndolas · zona dorada</span></li>
+  <li><h3>Surtir en paralelo</h3><p>Cada pedido se reparte por zonas: seco, frío y frutas y verduras, y bultos. Cada surtidor recoge su parte al mismo tiempo que los otros, así el pedido tarda lo que tarda la zona más lenta.</p><span class="t">3 surtidores, 1 por zona</span></li>
+  <li><h3>Cerrar</h3><p>Cada bolsa se sella con el número del repartidor en grande, el folio y cuántas bolsas son (1 de 3). Lo frío va en bolsa térmica.</p><span class="t">Cierre</span></li>
+  <li><h3>Casillero</h3><p>Cada zona deja su bolsa en el casillero del repartidor, por dentro. Ahí se junta el pedido completo, sin una mesa aparte para juntarlo. Cuando están todas las bolsas, se prende la luz verde.</p><span class="t">24 casilleros de dos caras</span></li>
+  <li><h3>Paso</h3><p>El repartidor entra al carril, se para en la bahía libre, se le carga y sale al frente. Si quiere ir al baño o descansar, la espera techada está afuera, antes del carril.</p><span class="t">2 bahías · ~20 s</span></li>
+</ol>
+</div></section>
+
+<section><div class="envol">
+<div class="regla">
+<span class="eti" style="color:#ffb35c">Regla de la casa</span>
+<h2>No hay regresos</h2>
+<p>Lo pides y te lo mandamos. Si algo no te gustó, no lo vuelvas a pedir. Así no hay zona de devoluciones, no hay viajes de regreso, no hay producto revisándose otra vez ni nada que se mezcle con lo nuevo. Ese espacio y ese tiempo se van al surtido.</p>
+<p><b>Si algo llega mal</b> (roto, caducado o equivocado), no se recoge: te lo reponemos en tu siguiente pedido o te lo reembolsamos. El producto no regresa a la bodega.</p>
+</div>
+</div></section>
+
+<section><div class="envol">
+<span class="eti">Medidas</span>
+<h2>Qué hay y cuánto mide</h2>
+<div class="tabla"><table>
+<thead><tr><th>Zona</th><th>Medida</th><th>Qué lleva</th></tr></thead>
+<tbody>
+<tr><td>Recibo y etiquetas</td><td class="n">3.6 × 8.7 m</td><td>Andén trasero, báscula, estación de etiquetas y carro de acomodo.</td></tr>
+<tr><td>Góndolas (seco)</td><td class="n">10 × 7.1 m</td><td>4 filas de 2.2 m de alto con 3 pasillos de 1.2 m. La zona dorada son los 3 módulos de cada cara junto al cierre: hasta 72 ubicaciones para lo que más rota.</td></tr>
+<tr><td>Frutas y verduras</td><td class="n">3.6 × 3.7 m</td><td>Cuarto de 10 a 12 °C; también sirve de antecámara para el frío.</td></tr>
+<tr><td>Cámara refrigerada</td><td class="n">11.6 × 3.7 m</td><td>De 2 a 4 °C, con 15 puertas de cristal sobre el pasillo frío. Se llena por detrás.</td></tr>
+<tr><td>Congelado</td><td class="n">2.4 × 3.7 m</td><td>De −18 a −22 °C, con 3 puertas. El arcón de hielo está en el cierre.</td></tr>
+<tr><td>Bultos</td><td class="n">2.8 × 4.5 m</td><td>Garrafones, paquetes de 24 piezas, croquetas, carbón. Pegado a la bahía 2, porque lo pesado se carga al final.</td></tr>
+<tr><td>Cierre y casilleros</td><td class="n">8 × 2.6 m</td><td>Mesa de cierre y 24 casilleros de dos caras metidos en el muro del carril.</td></tr>
+<tr><td>Personal</td><td class="n">4 × 9.8 m</td><td>Baño, lockers, comedor y la pantalla de pedidos.</td></tr>
+<tr><td>Carril de paso</td><td class="n">3.4 m de ancho</td><td>Banqueta techada de 1.2 m para el despachador y 2 bahías de 5 m. Entra por atrás y sale al frente.</td></tr>
+<tr><td>Espera de repartidores</td><td class="n">16 × 5.5 m</td><td>Techada, con 10 lugares para motos y 3 para autos, baño y bebedero. Queda afuera: los repartidores no entran a la bodega.</td></tr>
+</tbody></table></div>
+<p class="nota">Terreno sugerido: unos 23 × 36 m con salida a dos calles (atrás para proveedores y entrada al carril, al frente para la salida).</p>
+</div></section>
+
+<section><div class="envol">
+<span class="eti">Qué cambió contra el plano anterior</span>
+<h2>De la v2 a la v3</h2>
+<div class="tabla"><table>
+<thead><tr><th>Antes (v2)</th><th>Ahora (v3)</th></tr></thead>
+<tbody>
+<tr><td>Un surtidor recorría toda la bodega por pedido: unos 71 m y cerca de 4 minutos.</td><td>Tres surtidores, cada uno en su zona y al mismo tiempo. Juntos tardan lo que tarda la zona más lenta.</td></tr>
+<tr><td>Casilleros al frente para motos y una ventanilla aparte para autos.</td><td>Un solo carril con dos bahías y casilleros de dos caras numerados igual que el triángulo del repartidor.</td></tr>
+<tr><td>Estación de descanso y baño de repartidores dentro del edificio.</td><td>Espera techada afuera, con baño y bebedero, antes de entrar al carril.</td></tr>
+<tr><td>Productos acomodados por categoría.</td><td>Zona dorada junto al cierre para lo que más rota (recomendación de la auditoría externa de GPT Astra 6.3).</td></tr>
+<tr><td>Espacio pensado para revisar regresos.</td><td>No hay regresos: ese espacio se usa para surtir.</td></tr>
+</tbody></table></div>
+<p class="nota">Sigue lista para robots: la zona de producto está separada de la de personas, todo vive en contenedores estándar y el producto sale por un solo lado.</p>
+</div></section>
+</main>
+
+<footer class="zoomable"><div class="envol"><a href="/">100030</a> · Un servicio de CapitalTorreon · <a href="/porque">Nuestro porqué</a> · <a href="/trabaja/bodega">Trabaja en la bodega</a></div></footer>
+
+<script>
+// RLR · A−/A+ (5 pasos), guardado en el navegador
+(function(){var p=[.9,1,1.12,1.25,1.45],k="c30_tam_bodega",i=+(localStorage.getItem(k)||1);function a(){i=Math.max(0,Math.min(4,i));document.documentElement.style.setProperty("--tam",p[i]);localStorage.setItem(k,i)}a();document.getElementById("aMenos").onclick=function(){i--;a()};document.getElementById("aMas").onclick=function(){i++;a()};if(/[?&]og=1/.test(location.search))document.documentElement.classList.add("og")})();
+</script>
+<script type="module" src="/bodega/bodega.js?v=1"></script>
+</body>
+</html>
